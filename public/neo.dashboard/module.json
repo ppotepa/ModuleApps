@@ -1,0 +1,20 @@
+{
+  "id": "neo.dashboard",
+  "version": "2.0.0",
+  "manifestVersion": 1,
+  "handles": [],
+  "requires": [
+    "neo.catalog.ensure-coverage@1",
+    "neo.catalog.get-approaches@1",
+    "neo.catalog.refresh-approaches@1",
+    "neo.nasa.orbit@1",
+    "neo.nasa.orbit@2",
+    "neo.nasa.track@1",
+    "neo.nasa.track@2"
+  ],
+  "publishes": [],
+  "subscribes": [
+    "neo.catalog.approaches-changed@1"
+  ],
+  "checks": []
+}

@@ -1,0 +1,110 @@
+{
+  "idempotent": true,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.nasa.orbit@1",
+  "description": "JPL heliocentric ecliptic J2000 states [km, km/s] around encounter UTC. Uniform samples from -HalfMinutes to \u002BHalfMinutes.",
+  "timeoutMs": 25000,
+  "errors": [
+    "no_ephemeris",
+    "jpl_unavailable",
+    "incomplete_ephemeris",
+    "invalid_ephemeris",
+    "unsupported_period"
+  ],
+  "example": {
+    "objectId": "3802084",
+    "atUtc": "2026-12-19T00:36:00+00:00"
+  },
+  "sideEffects": false,
+  "type": "Neo.GetOrbit",
+  "response": "Neo.Orbit",
+  "kind": "query",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "objectId": {
+        "type": "string"
+      },
+      "atUtc": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "objectId",
+      "atUtc"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "asteroid": {
+        "type": "array",
+        "items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+          }
+        }
+      },
+      "earth": {
+        "type": "array",
+        "items": {
+          "$ref": "#/properties/asteroid/items"
+        }
+      },
+      "halfMinutes": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)$"
+      },
+      "periodDays": {
+        "type": [
+          "string",
+          "number"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+      },
+      "inclination": {
+        "type": [
+          "string",
+          "number"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+      },
+      "eccentricity": {
+        "type": [
+          "string",
+          "number"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+      }
+    },
+    "required": [
+      "asteroid",
+      "earth",
+      "halfMinutes",
+      "periodDays",
+      "inclination",
+      "eccentricity"
+    ]
+  }
+}

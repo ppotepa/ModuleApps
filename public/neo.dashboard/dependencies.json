@@ -1,0 +1,34 @@
+[
+  {
+    "operation": "neo.catalog.get-approaches@1",
+    "provider": "neo.catalog"
+  },
+  {
+    "operation": "neo.catalog.ensure-coverage@1",
+    "provider": "neo.catalog"
+  },
+  {
+    "operation": "neo.nasa.track@2",
+    "provider": "neo.ephemeris"
+  },
+  {
+    "operation": "neo.nasa.track@1",
+    "provider": "neo.ephemeris"
+  },
+  {
+    "operation": "neo.nasa.orbit@2",
+    "provider": "neo.ephemeris"
+  },
+  {
+    "operation": "neo.nasa.orbit@1",
+    "provider": "neo.ephemeris"
+  },
+  {
+    "operation": "neo.catalog.refresh-approaches@1",
+    "provider": "neo.catalog"
+  },
+  {
+    "operation": "neo.catalog.approaches-changed@1",
+    "provider": "neo.catalog"
+  }
+]

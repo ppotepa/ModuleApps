@@ -1,0 +1,53 @@
+{
+  "idempotent": false,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.catalog.refresh-approaches@1",
+  "description": "Replace complete UTC days from NASA, 1\u20137 inclusive. Do not retry on unknown outcome.",
+  "timeoutMs": 25000,
+  "errors": [
+    "invalid_range",
+    "invalid_feed",
+    "nasa_rate_limit",
+    "nasa_unavailable",
+    "retry_later",
+    "storage_unavailable"
+  ],
+  "example": {
+    "from": "2026-12-17",
+    "to": "2026-12-23"
+  },
+  "sideEffects": true,
+  "type": "Neo.RefreshApproaches",
+  "response": "System.Int64",
+  "kind": "command",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date"
+      },
+      "to": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "string",
+      "integer"
+    ],
+    "pattern": "^-?(?:0|[1-9]\\d*)$"
+  }
+}

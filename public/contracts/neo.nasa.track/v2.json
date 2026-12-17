@@ -1,0 +1,122 @@
+{
+  "idempotent": true,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.nasa.track@2",
+  "description": "Geocentric J2000 ecliptic XYZ. Uniform 30 minute samples. MoonOrbit covers \u002B/-14 days.",
+  "timeoutMs": 25000,
+  "errors": [
+    "no_ephemeris",
+    "jpl_unavailable",
+    "incomplete_ephemeris",
+    "invalid_ephemeris",
+    "unsupported_period"
+  ],
+  "example": {
+    "objectId": "3802084",
+    "atUtc": "2026-12-19T00:36:00+00:00"
+  },
+  "sideEffects": false,
+  "type": "Neo.GetEncounter",
+  "response": "Neo.Encounter",
+  "kind": "query",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "objectId": {
+        "type": "string"
+      },
+      "atUtc": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "objectId",
+      "atUtc"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "epochUtc": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "stepMinutes": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)$"
+      },
+      "asteroid": {
+        "type": "array",
+        "items": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "positionKm": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+                },
+                "y": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+                },
+                "z": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+                }
+              }
+            }
+          },
+          "required": [
+            "positionKm"
+          ]
+        }
+      },
+      "moon": {
+        "type": "array",
+        "items": {
+          "$ref": "#/properties/asteroid/items"
+        }
+      },
+      "moonOrbit": {
+        "type": "array",
+        "items": {
+          "$ref": "#/properties/asteroid/items"
+        }
+      }
+    },
+    "required": [
+      "epochUtc",
+      "stepMinutes",
+      "asteroid",
+      "moon",
+      "moonOrbit"
+    ]
+  }
+}

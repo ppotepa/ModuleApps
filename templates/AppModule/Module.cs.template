@@ -1,0 +1,20 @@
+using Modules;
+using Neo;
+
+namespace Watchlist;
+
+[AppModule("neo.watchlist","1.0.0")]
+[Requires<GetApproaches>]
+[Subscribes<ApproachesChanged,UpdateWatchlist>]
+public sealed class WatchlistModule : AppModule { }
+
+internal sealed class UpdateWatchlist(IClient<GetApproaches,ApproachesResult> catalog)
+    : ISubscriber<ApproachesChanged>
+{
+    public async Task OnAsync(ApproachesChanged change, CancellationToken ct)
+    {
+        var result = await catalog.SendAsync(new(change.From,change.To),ct);
+        if (result.IsComplete)
+            Console.WriteLine($"Revision {result.Revision}: {result.Items.Length}");
+    }
+}

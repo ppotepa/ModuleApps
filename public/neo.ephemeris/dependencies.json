@@ -1,0 +1,10 @@
+[
+  {
+    "operation": "neo.nasa.orbit@2",
+    "provider": "neo.ephemeris"
+  },
+  {
+    "operation": "neo.nasa.track@2",
+    "provider": "neo.ephemeris"
+  }
+]

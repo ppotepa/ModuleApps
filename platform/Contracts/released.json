@@ -1,0 +1,686 @@
+{
+  "neo.catalog.get-approaches@1": {
+    "kind": "query",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "objectId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "atUtc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "distanceKm": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+              },
+              "speedKmPerSecond": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+              },
+              "diameterMinM": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+              },
+              "diameterMaxM": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+              }
+            },
+            "required": [
+              "objectId",
+              "name",
+              "atUtc",
+              "distanceKm",
+              "speedKmPerSecond",
+              "diameterMinM",
+              "diameterMaxM"
+            ]
+          }
+        },
+        "isComplete": {
+          "type": "boolean"
+        },
+        "lastSyncUtc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "isComplete",
+        "lastSyncUtc",
+        "revision",
+        "source"
+      ]
+    }
+  },
+  "neo.catalog.refresh-approaches@1": {
+    "kind": "command",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    }
+  },
+  "neo.catalog.approaches-changed@1": {
+    "kind": "event",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "revision"
+      ]
+    },
+    "outputSchema": null
+  },
+  "neo.nasa.fetch-earth-approaches@1": {
+    "kind": "query",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "objectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "atUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "distanceKm": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+          },
+          "speedKmPerSecond": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+          },
+          "diameterMinM": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+          },
+          "diameterMaxM": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+          }
+        },
+        "required": [
+          "objectId",
+          "name",
+          "atUtc",
+          "distanceKm",
+          "speedKmPerSecond",
+          "diameterMinM",
+          "diameterMaxM"
+        ]
+      }
+    }
+  },
+  "neo.catalog.ensure-coverage@1": {
+    "kind": "command",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    }
+  },
+  "neo.nasa.track@1": {
+    "kind": "query",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "objectId": {
+          "type": "string"
+        },
+        "atUtc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "objectId",
+        "atUtc"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "asteroid": {
+          "type": "array",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+            }
+          }
+        },
+        "moon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/asteroid/items"
+          }
+        }
+      },
+      "required": [
+        "asteroid",
+        "moon"
+      ]
+    }
+  },
+  "neo.nasa.track@2": {
+    "kind": "query",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "objectId": {
+          "type": "string"
+        },
+        "atUtc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "objectId",
+        "atUtc"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "epochUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "stepMinutes": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "asteroid": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "positionKm": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  },
+                  "y": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  },
+                  "z": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  }
+                }
+              }
+            },
+            "required": [
+              "positionKm"
+            ]
+          }
+        },
+        "moon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/asteroid/items"
+          }
+        },
+        "moonOrbit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/asteroid/items"
+          }
+        }
+      },
+      "required": [
+        "epochUtc",
+        "stepMinutes",
+        "asteroid",
+        "moon",
+        "moonOrbit"
+      ]
+    }
+  },
+  "neo.nasa.orbit@1": {
+    "kind": "query",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "objectId": {
+          "type": "string"
+        },
+        "atUtc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "objectId",
+        "atUtc"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "asteroid": {
+          "type": "array",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+            }
+          }
+        },
+        "earth": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/asteroid/items"
+          }
+        },
+        "halfMinutes": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "periodDays": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "inclination": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "eccentricity": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        }
+      },
+      "required": [
+        "asteroid",
+        "earth",
+        "halfMinutes",
+        "periodDays",
+        "inclination",
+        "eccentricity"
+      ]
+    }
+  },
+  "neo.nasa.orbit@2": {
+    "kind": "query",
+    "inputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "objectId": {
+          "type": "string"
+        },
+        "atUtc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "objectId",
+        "atUtc"
+      ]
+    },
+    "outputSchema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "epochUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "halfMinutes": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)$"
+        },
+        "periodDays": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "inclinationDegrees": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "eccentricity": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+        },
+        "asteroid": {
+          "type": "array",
+          "items": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "positionKm": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  },
+                  "y": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  },
+                  "z": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  }
+                }
+              },
+              "velocityKmPerSecond": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  },
+                  "y": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  },
+                  "z": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$"
+                  }
+                }
+              }
+            },
+            "required": [
+              "positionKm",
+              "velocityKmPerSecond"
+            ]
+          }
+        },
+        "earth": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/asteroid/items"
+          }
+        }
+      },
+      "required": [
+        "epochUtc",
+        "halfMinutes",
+        "periodDays",
+        "inclinationDegrees",
+        "eccentricity",
+        "asteroid",
+        "earth"
+      ]
+    }
+  }
+}

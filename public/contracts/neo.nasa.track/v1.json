@@ -1,0 +1,78 @@
+{
+  "idempotent": true,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.nasa.track@1",
+  "description": "Geocentric JPL vectors in km, every 30 minutes from 24 h before to 24 h after encounter UTC.",
+  "timeoutMs": 25000,
+  "errors": [
+    "no_ephemeris",
+    "jpl_unavailable",
+    "incomplete_ephemeris",
+    "invalid_ephemeris",
+    "unsupported_period"
+  ],
+  "example": {
+    "objectId": "3802084",
+    "atUtc": "2026-12-19T00:36:00+00:00"
+  },
+  "sideEffects": false,
+  "type": "Neo.GetTrack",
+  "response": "Neo.Track",
+  "kind": "query",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "objectId": {
+        "type": "string"
+      },
+      "atUtc": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "objectId",
+      "atUtc"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "asteroid": {
+        "type": "array",
+        "items": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$"
+          }
+        }
+      },
+      "moon": {
+        "type": "array",
+        "items": {
+          "$ref": "#/properties/asteroid/items"
+        }
+      }
+    },
+    "required": [
+      "asteroid",
+      "moon"
+    ]
+  }
+}

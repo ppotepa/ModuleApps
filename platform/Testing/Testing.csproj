@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../platform/Core/Core.csproj" />
+    <ProjectReference Include="../../platform/SDK/SDK.csproj" />
+  </ItemGroup>
+
+</Project>

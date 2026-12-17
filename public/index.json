@@ -1,0 +1,39 @@
+[
+  {
+    "id": "neo.catalog",
+    "manifest": "neo.catalog/module.json",
+    "provides": [
+      "neo.catalog.get-approaches@1",
+      "neo.catalog.refresh-approaches@1",
+      "neo.catalog.ensure-coverage@1",
+      "neo.catalog.approaches-changed@1"
+    ]
+  },
+  {
+    "id": "neo.nasa-gateway",
+    "manifest": "neo.nasa-gateway/module.json",
+    "provides": [
+      "neo.nasa.fetch-earth-approaches@1"
+    ]
+  },
+  {
+    "id": "neo.ephemeris",
+    "manifest": "neo.ephemeris/module.json",
+    "provides": [
+      "neo.nasa.track@2",
+      "neo.nasa.orbit@2",
+      "neo.nasa.track@1",
+      "neo.nasa.orbit@1"
+    ]
+  },
+  {
+    "id": "neo.synchronization",
+    "manifest": "neo.synchronization/module.json",
+    "provides": []
+  },
+  {
+    "id": "neo.dashboard",
+    "manifest": "neo.dashboard/module.json",
+    "provides": []
+  }
+]

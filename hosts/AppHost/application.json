@@ -1,0 +1,7 @@
+{
+  "neo.catalog": "1.1.0",
+  "neo.nasa-gateway": "1.1.0",
+  "neo.ephemeris": "1.0.0",
+  "neo.synchronization": "1.0.0",
+  "neo.dashboard": "2.0.0"
+}

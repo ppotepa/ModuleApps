@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="950" viewBox="0 0 1240 950" role="img" aria-labelledby="title description">
+<title id="title">NEO Watch runtime and shared platform</title><desc id="description">The browser calls Dashboard, which requests data from Catalog and Ephemeris. Synchronization asks Catalog for missing days. Catalog uses SQLite and NasaGateway. Ephemeris calls JPL Horizons and NasaGateway calls NASA NeoWs.</desc><defs>
+<marker id="a60E3C3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#60E3C3" stroke-width="1.5"/></marker>
+<marker id="a83BEFF" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#83BEFF" stroke-width="1.5"/></marker>
+<marker id="aFFC177" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#FFC177" stroke-width="1.5"/></marker>
+</defs><g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="1240" height="950" rx="18" fill="#09141F" stroke="none" />
+<rect x="32" y="27" width="5" height="45" rx="2" fill="#60E3C3" stroke="none" />
+<text x="55" y="59" font-size="32" fill="#F1F7FC" font-weight="700" text-anchor="start" >NEO Watch</text>
+<text x="245" y="58" font-size="26" fill="#AEC1D2" font-weight="400" text-anchor="start" >Runtime architecture</text>
+<text x="1205" y="55" font-size="19" fill="#60E3C3" font-weight="600" text-anchor="end" >5 modules   /   1 release</text>
+<rect x="271" y="94" width="698" height="674" rx="18" fill="#102232" stroke="#38607A" />
+<text x="298" y="131" font-size="15" fill="#60E3C3" font-weight="700" text-anchor="start" letter-spacing="1.5">APPHOST   /   .NET 10</text>
+<text x="939" y="131" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="end" >One process by default</text>
+<text x="31" y="131" font-size="15" fill="#83BEFF" font-weight="700" text-anchor="start" letter-spacing="1.5">LOCAL MACHINE</text>
+<text x="1022" y="131" font-size="15" fill="#FFC177" font-weight="700" text-anchor="start" letter-spacing="1.5">PUBLIC APIs</text>
+<rect x="30" y="169" width="185" height="124" rx="12" fill="#142B43" stroke="#315678" />
+<path transform="translate(47 187)" d="M1 3H25V21H1Z M1 9H25 M5 6H6 M9 6H10 M8 25H18 M13 21V25" fill="none" stroke="#83BEFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="85" y="208" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >Browser</text>
+<text x="48" y="246" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >TypeScript</text>
+<text x="48" y="271" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Three.js · WebGL 2</text>
+<rect x="300" y="169" width="257" height="124" rx="12" fill="#103238" stroke="#28605F" />
+<path transform="translate(317 187)" d="M2 2H11V12H2Z M15 2H24V8H15Z M2 16H11V24H2Z M15 12H24V24H15Z" fill="none" stroke="#60E3C3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="355" y="208" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >Dashboard</text>
+<text x="318" y="246" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >ASP.NET Core endpoints</text>
+<text x="318" y="271" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Search and 3D playback</text>
+<rect x="684" y="169" width="256" height="124" rx="12" fill="#103238" stroke="#28605F" />
+<path transform="translate(701 187)" d="M2 16C-1 7 19 -3 24 6S7 29 2 16Z M12 11A3 3 0 1 1 11.99 11 M17 19A3 3 0 1 1 16.99 19" fill="none" stroke="#60E3C3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="739" y="208" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >Ephemeris</text>
+<text x="702" y="246" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >Position and velocity</text>
+<text x="702" y="271" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >JPL cache · up to 6 h</text>
+<rect x="1025" y="169" width="185" height="124" rx="12" fill="#302920" stroke="#6D5438" />
+<path transform="translate(1042 187)" d="M6 22A6 6 0 0 1 5 10A8 8 0 0 1 21 11A5.5 5.5 0 0 1 21 22Z" fill="none" stroke="#FFC177" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1080" y="208" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >Horizons</text>
+<text x="1043" y="246" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >NASA JPL</text>
+<text x="1043" y="271" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Orbital vectors</text>
+<rect x="30" y="406" width="185" height="124" rx="12" fill="#142B43" stroke="#315678" />
+<path transform="translate(47 424)" d="M3 6C3 0 23 0 23 6S3 12 3 6V20C3 26 23 26 23 20V6 M3 13C3 19 23 19 23 13" fill="none" stroke="#83BEFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="85" y="445" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >SQLite</text>
+<text x="48" y="483" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >Local catalog</text>
+<text x="48" y="508" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Daily snapshots</text>
+<rect x="300" y="406" width="257" height="124" rx="12" fill="#103238" stroke="#28605F" />
+<path transform="translate(317 424)" d="M3 3H23V23H3Z M3 10H23 M3 16H23 M10 3V23" fill="none" stroke="#60E3C3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="355" y="445" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >Catalog</text>
+<text x="318" y="483" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >Check day coverage</text>
+<text x="318" y="508" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Commit each range</text>
+<rect x="684" y="406" width="256" height="124" rx="12" fill="#103238" stroke="#28605F" />
+<path transform="translate(701 424)" d="M2 7H23L18 2 M23 7L18 12 M24 19H3L8 14 M3 19L8 24" fill="none" stroke="#60E3C3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="739" y="445" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >NasaGateway</text>
+<text x="702" y="483" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >Fetch asteroid data</text>
+<text x="702" y="508" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Validate the feed</text>
+<rect x="1025" y="406" width="185" height="124" rx="12" fill="#302920" stroke="#6D5438" />
+<path transform="translate(1042 424)" d="M6 22A6 6 0 0 1 5 10A8 8 0 0 1 21 11A5.5 5.5 0 0 1 21 22Z" fill="none" stroke="#FFC177" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1080" y="445" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >NeoWs</text>
+<text x="1043" y="483" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >NASA Open APIs</text>
+<text x="1043" y="508" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Earth encounters</text>
+<rect x="300" y="615" width="257" height="124" rx="12" fill="#103238" stroke="#28605F" />
+<path transform="translate(317 633)" d="M23 7V2 M23 7H17 M23 7A11 11 0 0 0 3 10 M3 19V24 M3 19H9 M3 19A11 11 0 0 0 23 16 M13 7V14L17 16" fill="none" stroke="#60E3C3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="355" y="654" font-size="21" fill="#F1F7FC" font-weight="650" text-anchor="start" >Synchronization</text>
+<text x="318" y="692" font-size="17" fill="#D6E4EC" font-weight="400" text-anchor="start" >On readiness, then</text>
+<text x="318" y="717" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >every 15 minutes</text>
+<path d="M557 231H681" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
+<path d="M940 231H1022" stroke="#FFC177" stroke-width="2.4" fill="none" marker-end="url(#aFFC177)"/>
+<text x="620" y="220" font-size="16" fill="#60E3C3" font-weight="600" text-anchor="middle" >3D data</text>
+<text x="982" y="220" font-size="16" fill="#FFC177" font-weight="600" text-anchor="middle" >HTTPS</text>
+<path d="M557 468H681" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
+<path d="M940 468H1022" stroke="#FFC177" stroke-width="2.4" fill="none" marker-end="url(#aFFC177)"/>
+<text x="620" y="457" font-size="16" fill="#60E3C3" font-weight="600" text-anchor="middle" >Fetch days</text>
+<text x="982" y="457" font-size="16" fill="#FFC177" font-weight="600" text-anchor="middle" >HTTPS</text>
+<path d="M215 211H297" stroke="#83BEFF" stroke-width="2.4" fill="none" marker-end="url(#a83BEFF)"/>
+<text x="257" y="199" font-size="16" fill="#83BEFF" font-weight="600" text-anchor="middle" >HTTP</text>
+<path d="M300 260H218" stroke="#83BEFF" stroke-width="2.4" fill="none" stroke-dasharray="6 6" marker-end="url(#a83BEFF)"/>
+<text x="257" y="250" font-size="16" fill="#83BEFF" font-weight="600" text-anchor="middle" >SSE</text>
+<path d="M300 468H218" stroke="#83BEFF" stroke-width="2.4" fill="none" marker-end="url(#a83BEFF)"/>
+<text x="257" y="456" font-size="16" fill="#83BEFF" font-weight="600" text-anchor="middle" >SQL</text>
+<path d="M349 293V403" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
+<text x="339" y="342" font-size="16" fill="#60E3C3" font-weight="600" text-anchor="end" >Read</text>
+<text x="339" y="363" font-size="16" fill="#60E3C3" font-weight="600" text-anchor="end" >Sync</text>
+<path d="M506 406V296" stroke="#83BEFF" stroke-width="2.4" fill="none" stroke-dasharray="6 6" marker-end="url(#a83BEFF)"/>
+<text x="519" y="342" font-size="16" fill="#83BEFF" font-weight="600" text-anchor="start" >Catalog</text>
+<text x="519" y="364" font-size="16" fill="#83BEFF" font-weight="600" text-anchor="start" >changed</text>
+<path d="M428 615V533" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
+<text x="442" y="579" font-size="16" fill="#60E3C3" font-weight="600" text-anchor="start" >Ensure coverage</text>
+<rect x="649" y="596" width="291" height="143" rx="12" fill="#102637" stroke="#5881A0" stroke-dasharray="6 5"/>
+<path d="M812 596V534" stroke="#83BEFF" stroke-width="2.4" fill="none" stroke-dasharray="6 6" />
+<text x="669" y="627" font-size="15" fill="#83BEFF" font-weight="700" text-anchor="start" letter-spacing="1.5">OPTIONAL IPC</text>
+<text x="669" y="660" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >Move NasaGateway to a</text>
+<text x="669" y="684" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >supervised worker using</text>
+<text x="669" y="708" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >local named pipes.</text>
+<text x="31" y="633" font-size="15" fill="#83BEFF" font-weight="700" text-anchor="start" letter-spacing="1.5">MESSAGE FLOW</text>
+<path d="M32 669H66" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
+<text x="80" y="675" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Request</text>
+<path d="M32 709H66" stroke="#83BEFF" stroke-width="2.4" fill="none" stroke-dasharray="6 6" marker-end="url(#a83BEFF)"/>
+<text x="80" y="715" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Notification</text>
+<text x="1002" y="635" font-size="15" fill="#FFC177" font-weight="700" text-anchor="start" letter-spacing="1.5">READINESS</text>
+<text x="1002" y="668" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Required checks</text>
+<text x="1002" y="692" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >gate new work</text>
+<text x="1002" y="716" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >across the host.</text>
+<rect x="30" y="794" width="1180" height="127" rx="14" fill="#112435" stroke="#2C485F" />
+<text x="53" y="831" font-size="20" fill="#60E3C3" font-weight="650" text-anchor="start" >Abstractions + SDK</text>
+<text x="53" y="863" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Handlers, clients and</text>
+<text x="53" y="888" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >module extensions</text>
+<path d="M310 815v85" stroke="#345065" stroke-width="2.4" fill="none" />
+<text x="332" y="831" font-size="20" fill="#60E3C3" font-weight="650" text-anchor="start" >Contracts</text>
+<text x="332" y="863" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Versioned messages</text>
+<text x="332" y="888" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >and typed vectors</text>
+<path d="M583 815v85" stroke="#345065" stroke-width="2.4" fill="none" />
+<text x="605" y="831" font-size="20" fill="#60E3C3" font-weight="650" text-anchor="start" >Core</text>
+<text x="605" y="863" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Routing, health and</text>
+<text x="605" y="888" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >manifest generation</text>
+<path d="M860 815v85" stroke="#345065" stroke-width="2.4" fill="none" />
+<text x="882" y="831" font-size="20" fill="#60E3C3" font-weight="650" text-anchor="start" >Analyzers + Testing</text>
+<text x="882" y="863" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Build checks and isolated</text>
+<text x="882" y="888" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >module tests</text>
+</g></svg>

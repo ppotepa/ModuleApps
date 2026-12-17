@@ -1,0 +1,6 @@
+[
+  {
+    "operation": "neo.nasa.fetch-earth-approaches@1",
+    "provider": "neo.nasa-gateway"
+  }
+]

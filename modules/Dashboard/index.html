@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEO Watch · Close approach explorer</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" width="38" aria-hidden="true">
+          <circle cx="21" cy="21" r="13" fill="#6ef0cf" />
+          <ellipse
+            cx="21"
+            cy="21"
+            rx="22"
+            ry="6"
+            transform="rotate(-35 21 21)"
+            fill="none"
+            stroke="#88ead4"
+            stroke-width="2"
+          />
+          <path d="M7 30L34 11" stroke="#0a1822" stroke-width="2" /></svg
+        >NEO WATCH
+      </div>
+      <div class="nav">
+        <span id="status" role="status">Connecting…</span
+        ><a href="/healthz/modules" target="_blank" rel="noopener">Diagnostics ↗</a>
+      </div>
+    </header>
+    <main>
+      <div class="bar">
+        <h1>Asteroid close approaches</h1>
+        <div class="controls">
+          <button id="weekBack" title="Previous week">‹</button
+          ><input id="date" type="date" aria-label="First day in UTC" /><button
+            id="weekNext"
+            title="Next week"
+          >
+            ›</button
+          ><button id="today">Today</button
+          ><button id="refresh" title="Fetch all seven days from NASA">↻ Refresh</button>
+        </div>
+      </div>
+      <p id="alert" role="alert"></p>
+      <div class="layout">
+        <article>
+          <div class="scene">
+            <canvas aria-label="3D orbits in the J2000 ecliptic frame"></canvas>
+            <div class="caption">
+              <div class="tag" id="mode">POSITIONS</div>
+              <h2 id="name">Loading catalog…</h2>
+              <div id="clock"></div>
+              <div id="params"></div>
+            </div>
+            <div class="tools">
+              <button id="zoomIn" title="Zoom in">+</button><button id="zoomOut" title="Zoom out">−</button
+              ><button id="fit" title="Fit to view">⛶</button>
+            </div>
+            <div class="legend">
+              <span>● Earth</span><span id="frame">Sun</span><span>● Asteroid</span>
+            </div>
+            <div class="view">
+              <button hidden id="moon">Earth and Moon</button><button id="focus">Fit path</button
+              ><button id="tilt">Top view</button>
+            </div>
+          </div>
+          <div class="switch">
+            <button id="solar" class="chosen">3D orbits</button><button id="local">Flyby ±24 h</button
+            ><small>Drag to rotate · Scroll to zoom</small>
+          </div>
+          <div class="player">
+            <div class="row">
+              <small id="early"></small><button id="closest">◆ Closest approach</button
+              ><small id="late"></small>
+            </div>
+            <input
+              id="time"
+              type="range"
+              min="-1440"
+              max="1440"
+              value="0"
+              aria-label="Minutes from closest approach"
+            />
+            <div class="row playback">
+              <div class="controls">
+                <button id="reverse" title="Play backward">◀</button
+                ><button id="back" title="Step back">−1 h</button>
+                <button id="play" title="Play or pause">▶</button>
+                <button id="forward" title="Step forward">+1 h</button>
+                <select id="speed" aria-label="Playback speed">
+                  <option value="10">10 min/s</option>
+                  <option value="60" selected>1 h/s</option>
+                  <option value="240">4 h/s</option>
+                </select>
+              </div>
+              <output id="offset">T 00:00</output>
+            </div>
+          </div>
+          <div class="metrics">
+            <div>Distance from Earth<strong id="distance">—</strong></div>
+            <div>NeoWs minimum<strong id="minimum">—</strong></div>
+            <div>Speed at approach<strong id="velocity">—</strong></div>
+            <div>Diameter<strong id="diameter">—</strong></div>
+          </div>
+        </article>
+        <aside>
+          <div class="row">
+            <h3>Flybys <span id="count">0</span></h3>
+            <select id="sort" aria-label="Sort by">
+              <option value="distanceKm">Closest first</option>
+              <option value="atUtc">By date</option>
+              <option value="speedKmPerSecond">Fastest first</option>
+            </select>
+          </div>
+          <input id="search" type="search" placeholder="Search asteroids…" aria-label="Asteroid name" />
+          <div id="list"></div>
+        </aside>
+      </div>
+      <section>
+        <div class="row">
+          <h3>Distance at closest approach</h3>
+          <small id="range"></small>
+        </div>
+        <svg
+          id="chart"
+          viewBox="0 0 960 145"
+          aria-label="Earth encounter distances over seven days"
+        ></svg>
+      </section>
+      <footer><span id="info"></span><span>1 LD ≈ 384,400 km · All times UTC</span></footer>
+      <details>
+        <summary>How to read this view</summary>
+        <p>
+          The 3D orbits view traces Earth and the asteroid around the Sun over one asteroid
+          orbit or one year, whichever is longer. The orange lines show height above or below the
+          J2000 ecliptic. The symbols i and e denote orbital inclination and eccentricity.
+          Distances use a linear scale. The markers are enlarged for visibility.
+        </p>
+        <p>
+          Flyby centers the view on Earth. The viewer interpolates positions between JPL samples
+          taken 30 minutes apart. The distance at the selected time can differ from the NeoWs minimum.
+          Right-drag to pan. Press Space to pause or resume, use the arrow keys to step through time
+          and press Home to return to closest approach.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+[
+  {
+    "operation": "neo.catalog.ensure-coverage@1",
+    "provider": "neo.catalog"
+  }
+]

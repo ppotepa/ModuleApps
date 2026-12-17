@@ -1,0 +1,53 @@
+{
+  "idempotent": false,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.catalog.ensure-coverage@1",
+  "description": "Fill missing or stale UTC days. Concurrent calls reuse committed days. Returns the current revision.",
+  "timeoutMs": 25000,
+  "errors": [
+    "invalid_range",
+    "invalid_feed",
+    "nasa_rate_limit",
+    "nasa_unavailable",
+    "retry_later",
+    "storage_unavailable"
+  ],
+  "example": {
+    "from": "2026-12-17",
+    "to": "2026-12-23"
+  },
+  "sideEffects": true,
+  "type": "Neo.EnsureCoverage",
+  "response": "System.Int64",
+  "kind": "command",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date"
+      },
+      "to": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "string",
+      "integer"
+    ],
+    "pattern": "^-?(?:0|[1-9]\\d*)$"
+  }
+}

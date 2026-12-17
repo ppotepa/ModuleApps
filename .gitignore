@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+data/
+*.db*
+out/
+.test-*/
+out-v2/
+out-v3/
+data-v3/
+out-v4/
+**/node_modules/
+*.zip
+out-en/
+publish/

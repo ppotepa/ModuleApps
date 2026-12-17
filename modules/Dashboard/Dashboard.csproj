@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../platform/SDK/SDK.csproj" />
+    <ProjectReference Include="../../platform/Abstractions/Abstractions.csproj" />
+    <ProjectReference Include="../../platform/Contracts/Contracts.csproj" />
+    <EmbeddedResource Include="index.html;style.css" />
+    <EmbeddedResource Include="dist/app.js" LogicalName="Dashboard.app.js" />
+    <None Update="THREE-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

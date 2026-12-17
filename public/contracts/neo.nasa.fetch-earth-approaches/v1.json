@@ -1,0 +1,109 @@
+{
+  "idempotent": true,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.nasa.fetch-earth-approaches@1",
+  "description": "Fetch Earth encounters for 1\u20137 inclusive UTC days. Distance in km, speed in km/s, diameter in m.",
+  "timeoutMs": 25000,
+  "errors": [
+    "invalid_range",
+    "invalid_feed",
+    "nasa_rate_limit",
+    "nasa_unavailable",
+    "retry_later",
+    "storage_unavailable"
+  ],
+  "example": {
+    "from": "2026-12-17",
+    "to": "2026-12-23"
+  },
+  "sideEffects": false,
+  "type": "Neo.FetchEarthApproaches",
+  "response": "Neo.Approach[]",
+  "kind": "query",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date"
+      },
+      "to": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "array",
+      "null"
+    ],
+    "items": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "objectId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "atUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "distanceKm": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+        },
+        "speedKmPerSecond": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+        },
+        "diameterMinM": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+        },
+        "diameterMaxM": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ],
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+        }
+      },
+      "required": [
+        "objectId",
+        "name",
+        "atUtc",
+        "distanceKm",
+        "speedKmPerSecond",
+        "diameterMinM",
+        "diameterMaxM"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "idempotent": false,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "neo.catalog.approaches-changed@1",
+  "description": "After commit, reload affected days. Notifications are transient.",
+  "timeoutMs": 25000,
+  "errors": [
+    "invalid_range",
+    "invalid_feed",
+    "nasa_rate_limit",
+    "nasa_unavailable",
+    "retry_later",
+    "storage_unavailable"
+  ],
+  "example": {
+    "from": "2026-12-17",
+    "to": "2026-12-23",
+    "revision": 1
+  },
+  "sideEffects": false,
+  "type": "Neo.ApproachesChanged",
+  "response": null,
+  "kind": "event",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date"
+      },
+      "to": {
+        "type": "string",
+        "format": "date"
+      },
+      "revision": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)$"
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "revision"
+    ]
+  },
+  "outputSchema": null
+}
