@@ -4,29 +4,27 @@ using Neo;
 
 namespace Ephemeris;
 
-[AppModule("neo.ephemeris", "1.0.0")]
-[Handles<GetEncounter, Encounter, Horizons>]
-[Handles<GetTrajectory, Trajectory, Orbits>]
-[Handles<GetTrack, Track, LegacyTrack>]
-[Handles<GetOrbit, Orbit, LegacyOrbit>]
-[Requires<GetTrajectory>]
-[Requires<GetEncounter>]
-public sealed class EphemerisModule(bool demo) : AppModule
+public sealed class EphemerisModule(bool demo) : IAppModule
 {
-    public override void Configure(IServiceCollection services)
+    public void Register(IModuleBuilder builder)
     {
-        services.AddSingleton(new EphemerisSettings(demo));
-        services.AddSingleton<JplSession>();
-        services.AddSingleton<JplClient>();
-        services.AddSingleton<IPipelineBehavior<GetEncounter, Encounter>>(sp =>
+        builder.WithIdentity("neo.ephemeris", "1.0.0");
+
+        builder.Messages
+            .Handle<GetEncounter, Encounter, Horizons>()
+            .Handle<GetTrajectory, Trajectory, Orbits>()
+            .Handle<GetTrack, Track, LegacyTrack>()
+            .Handle<GetOrbit, Orbit, LegacyOrbit>()
+            .Require<GetTrajectory>()
+            .Require<GetEncounter>();
+
+        builder.Services.AddSingleton(new EphemerisSettings(demo));
+        builder.Services.AddSingleton<JplSession>();
+        builder.Services.AddSingleton<JplClient>();
+        builder.Services.AddSingleton<IPipelineBehavior<GetEncounter, Encounter>>(sp =>
             new JplCache<GetEncounter, Encounter>(sp.GetRequiredService<JplSession>(), sp.GetRequiredService<TimeProvider>(), 128));
-        services.AddSingleton<IPipelineBehavior<GetTrajectory, Trajectory>>(sp =>
+        builder.Services.AddSingleton<IPipelineBehavior<GetTrajectory, Trajectory>>(sp =>
             new JplCache<GetTrajectory, Trajectory>(sp.GetRequiredService<JplSession>(), sp.GetRequiredService<TimeProvider>(), 48));
-        services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(18) });
+        builder.Services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(18) });
     }
-}
-internal sealed record EphemerisSettings(bool Demo);
-internal sealed class JplSession
-{
-    internal readonly SemaphoreSlim Gate = new(1);
 }

@@ -3,7 +3,7 @@ using Modules;
 
 namespace Runtime;
 
-public sealed class Composition(params IApplicationModule[] modules) : IDisposable, IAvailability
+public sealed class Composition(params IAppModule[] modules) : IDisposable, IAvailability
 {
     internal Unit[] Units { get; } = modules.Select(m => new Unit(m)).ToArray();
     public Func<bool> Ready { get; set; } = () => false;
@@ -30,8 +30,6 @@ public sealed class Composition(params IApplicationModule[] modules) : IDisposab
         foreach (var unit in Units)
         {
             foreach (var r in unit.Routes.Where(r => r.Kind == "handles")) Handlers.Add(r.Message, unit);
-            if (unit.Checks.GroupBy(p => p.Id).Any(g => g.Count() > 1))
-                throw new InvalidOperationException($"Duplicate check in {unit.Info.Id}");
             unit.Build(this);
         }
         foreach (var message in routes.Where(r => r.Kind == "publishes").Select(r => r.Message))

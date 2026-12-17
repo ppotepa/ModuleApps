@@ -3,11 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Modules;
 
-public abstract class AppModule : IApplicationModule
-{
-    public virtual void Configure(IServiceCollection services) { }
-}
-
 public interface IModuleEndpoints
 {
     void Map(IEndpointRouteBuilder routes, IAvailability application);

@@ -1,53 +1,72 @@
-# SDK AppModules
+# Authoring a ModuleApps module
 
-## Co otworzyć
+Open the [public index](public/index.json), then read the module's `CONTEXT.md` and the schemas for the operations you need. The [builder interfaces](platform/Abstractions/Api.cs) describe what a module can register. The [SDK](platform/SDK/Module.cs) supplies handler helpers, validators and pipeline hooks.
 
-1. [Indeks](public/index.json) i CONTEXT.md własnego modułu wskazują dostawców i wymagane operacje. API.md zawiera przykłady, a dependencies.json bezpośrednie zależności.
-2. Otwórz tylko potrzebne wersje z public/contracts oraz [abstrakcje](platform/Abstractions/Api.cs) i [SDK](platform/SDK/Module.cs).
-3. Zmianę prywatnej implementacji ogranicz do jednej funkcji i jej testu. Folder Catalog/Features grupuje operacje. Infrastructure zawiera SQLite, a Health lokalne kontrole.
+## A complete subscriber
 
-## Deklaracja
+This module listens for a committed catalog change and asks Catalog for the affected days. It can compile using only SDK and Contracts as project references.
 
 ```csharp
-[AppModule("example.watchlist", "1.0.0")]
-[Requires<GetApproaches>]
-[Subscribes<ApproachesChanged, UpdateWatchlist>]
-public sealed class WatchlistModule : AppModule { }
+using Modules;
+using Neo;
 
-internal sealed class UpdateWatchlist(IClient<GetApproaches, ApproachesResult> catalog)
+namespace Watchlist;
+
+public sealed class WatchlistModule : IAppModule
+{
+    public void Register(IModuleBuilder builder)
+    {
+        builder.WithIdentity("neo.watchlist", "1.0.0");
+        builder.Messages
+            .Require<GetApproaches>()
+            .Subscribe<ApproachesChanged, UpdateWatchlist>();
+    }
+}
+
+internal sealed class UpdateWatchlist(IClient<GetApproaches,ApproachesResult> catalog)
     : ISubscriber<ApproachesChanged>
 {
     public async Task OnAsync(ApproachesChanged change, CancellationToken ct)
     {
-        var result = await catalog.SendAsync(new(change.From, change.To), ct);
+        var result = await catalog.SendAsync(new(change.From,change.To),ct);
         if (result.IsComplete)
             Console.WriteLine($"Revision {result.Revision}: {result.Items.Length}");
     }
 }
 ```
 
-Pliki wzorcowe są w [templates/AppModule](templates/AppModule/Module.cs.template). Skopiuj je do modules/Watchlist, usuń końcówki .template i nazwij projekt Watchlist.csproj. Nowy projekt w modules odwołuje się do SDK i wymaganych kontraktów. Dodaj moduł do kompozycji w Program.cs oraz jego id i wersję do application.json. W Configure rejestruj wyłącznie lokalne usługi, kontrole i rozszerzenia. Core automatycznie wiąże poniższe deklaracje.
+1. Copy the [template](templates/AppModule/) to `modules/Watchlist`. Remove the `.template` suffixes and name the project `Watchlist.csproj`.
+2. Add the project to the solution and as a project reference in [AppHost](hosts/AppHost/AppHost.csproj).
+3. Import `Watchlist` in [Program.cs](hosts/AppHost/Program.cs) and chain `.Add<WatchlistModule>()` onto `builder.Modules`. For modules that need settings, use `.Add(new MyModule(settings))`.
+4. Add `"neo.watchlist": "1.0.0"` to [application.json](hosts/AppHost/application.json). Run the [verification suite](README.md#tests) and review the generated files under `public/` before committing.
 
-| Deklaracja | Wymaganie |
-|---|---|
-| Handles<Q,T,H> | Q implementuje IRequest<T>, H implementuje IHandler<Q,T> |
-| Requires<Q> | klient IClient<Q,T> |
-| Publishes<E> | IPublisher<E> |
-| Subscribes<E,H> | H implementuje ISubscriber<E> |
-| StartupCheck<H>, ReadinessCheck<H> | lokalna kontrola o unikalnym identyfikatorze |
+## Registration rules
 
-Operacje mają jednego dostawcę. Kontener każdego modułu jest odrębny. MOD002 blokuje referencje do Core i innych implementacji, MOD003 sprawdza typowane parametry IClient i IPublisher. Analizator obejmuje kod kompilowany, bez dynamicznych wywołań przez refleksję. Typowane rozszerzenia IModuleEndpoints i IHostedService są podłączane przez hosta. Moduły działają jako singletony, ich stan musi być bezpieczny przy współbieżności.
+The framework calls `Register` once for each module in a composition, including during manifest export. Keep it deterministic and free of network calls, database changes and background work. Register factories for expensive resources and use startup checks for initialization.
 
-## Przebieg operacji
+| Builder API | Purpose |
+| --- | --- |
+| `WithIdentity(id, version)` | Declare one module identity matching the release manifest. |
+| `Services` | Register private Microsoft DI services, pipeline behaviors, endpoints or hosted workers. |
+| `Messages.Handle<Q,T,H>()` | Provide a request handler implementing `IHandler<Q,T>`. |
+| `Messages.Require<Q>()` | Inject `IClient<Q,T>` for a request implementing `IRequest<T>`. |
+| `Messages.Publish<E>()` | Inject `IPublisher<E>` for the event this module owns. |
+| `Messages.Subscribe<E,H>()` | Receive events through `ISubscriber<E>`. |
+| `Health.AddStartupCheck<H>(id)` | Check initialization before accepting requests. |
+| `Health.AddReadinessCheck<H>(id)` | Check ongoing availability. Check IDs must be unique within the module. |
 
-Core sprawdza gotowość, zakłada limit czasu z OperationAttribute, uruchamia lokalne IValidator<Q> i IPipelineBehavior<Q,T> oraz handler. ActivitySource i Meter mają nazwę AppModules. Odpowiedzialność za przerwanie pracy po anulowaniu leży też po stronie handlera. Timeout zapisu nie gwarantuje wycofania transakcji. Zdarzenia są publikowane po zatwierdzeniu. Po utracie powiadomienia ponownie odczytaj aktualny stan.
+Each module has its own service provider. Core supplies time, logging, availability and the declared messaging interfaces. Handlers and subscribers are singletons and must support concurrent use. Hosting connects `IModuleEndpoints` and `IHostedService` to the web application.
 
-## Wersjonowanie
+Keep one module per project. Declare `Require` and `Publish` directly in `Register`. The analyzer checks typed client and publisher parameters against those declarations (`MOD003`). It does not evaluate arbitrary control flow or reflection. Project rules reject direct dependencies on Core, Hosting and sibling implementations (`MOD002`). At startup, Core checks the actual registrations, provider uniqueness, dependency injection and module versions.
 
-Wersja modułu i wersja kontraktu są niezależne. Podczas kompilacji AppHost sprawdza obecność i dokładną zgodność rodzaju i schematów operacji zapisanych w platform/Contracts/released.json. Zmiana istniejącego schematu wymaga dodania nowej wersji. Przy pierwszym wydaniu nowej operacji dodaj jej zatwierdzony schemat do rejestru. Nie zastępuj wcześniejszych wpisów. Zmiana semantyki lub jednostek wymaga osobnego przeglądu, nawet przy identycznym JSON.
+## Dispatch and compatibility
 
-track@1 ma dwa oryginalne wymagane pola. Starszy endpoint HTTP /api/track nadal udostępnia dodatkowy moonOrbit. Dashboard używa track@2 i orbit@2 przez /api/encounter i /api/trajectory. Wersja 2 rozróżnia Geocentric i Heliocentric, pola positionKm i velocityKmPerSecond oraz generyczne typy wektorów z jednostkami. Stare operacje pozostają adapterami.
+Core checks readiness, applies the timeout from `OperationAttribute`, runs local `IValidator<Q>` and `IPipelineBehavior<Q,T>` implementations, then calls the handler. Both the activity source and meter use `AppModules`. Pass cancellation tokens through to I/O. A timed-out write may already have committed. Events are transient, so readers must be able to reload state.
 
-## Testy
+Module versions and message versions evolve independently. AppHost checks operation kinds and schemas against [released.json](platform/Contracts/released.json). Add a new operation version for a breaking change and preserve released entries. Review units and semantics even when the JSON shape is unchanged.
 
-[ModuleTest](platform/Testing/ModuleTest.cs) tworzy kontener jednego modułu. WithClock podstawia TimeProvider, Mock<Q,T> dostarcza odpowiedź, Observe<E> rejestruje publikacje. Zobacz [testy katalogu i bramki](tests/ModuleTests/Program.cs). Nie potrzebują uruchomionej aplikacji ani Internetu.
+For example, Dashboard uses `track@2` and `orbit@2` through `/api/encounter` and `/api/trajectory`. The legacy endpoints remain available through adapters.
+
+## Isolated tests
+
+[ModuleTest](platform/Testing/ModuleTest.cs) uses the same registration path as the host. Use `WithClock` for deterministic time, `Mock<Q,T>` to replace a required client and `Observe<E>` to record publications. See the [Catalog and gateway tests](tests/ModuleTests/Program.cs) and [boundary tests](tests/ModuleTests/RegistrationTests.cs). They run without a web server or external APIs.

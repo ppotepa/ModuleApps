@@ -5,7 +5,7 @@ using Runtime;
 
 namespace ModuleTesting;
 
-public sealed class ModuleTest(IApplicationModule module) : IDisposable
+public sealed class ModuleTest(IAppModule module) : IDisposable
 {
     private readonly Composition app = new(module);
     private readonly List<Action<IServiceCollection>> setup = [];

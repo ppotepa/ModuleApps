@@ -28,17 +28,35 @@ public readonly record struct CheckResult(bool Passed, string Code);
 public interface ICheck { Task<CheckResult> CheckAsync(CancellationToken ct); }
 public interface IStartupCheck : ICheck;
 public interface IReadinessCheck : ICheck;
-public interface IApplicationModule
+
+public interface IAppModule
 {
-    void Configure(IServiceCollection services);
+    void Register(IModuleBuilder builder);
+}
+
+public interface IModuleBuilder
+{
+    IModuleBuilder WithIdentity(string id, string version);
+    IServiceCollection Services { get; }
+    IMessageBuilder Messages { get; }
+    IHealthBuilder Health { get; }
+}
+
+public interface IMessageBuilder
+{
+    IMessageBuilder Handle<Q, T, H>() where Q : IRequest<T> where H : class, IHandler<Q, T>;
+    IMessageBuilder Require<Q>() where Q : IRequest;
+    IMessageBuilder Publish<E>() where E : IEvent;
+    IMessageBuilder Subscribe<E, H>() where E : IEvent where H : class, ISubscriber<E>;
+}
+
+public interface IHealthBuilder
+{
+    IHealthBuilder AddStartupCheck<H>(string id) where H : class, IStartupCheck;
+    IHealthBuilder AddReadinessCheck<H>(string id) where H : class, IReadinessCheck;
 }
 
 public sealed class ModuleError(string code) : Exception(code);
-public sealed class AppModuleAttribute(string id, string version) : Attribute
-{
-    public string Id => id;
-    public string Version => version;
-}
 public sealed class OperationAttribute(string id, int version, string description) : Attribute
 {
     public string Key => $"{id}@{version}";
@@ -47,24 +65,3 @@ public sealed class OperationAttribute(string id, int version, string descriptio
     public string[] Errors { get; init; } = [];
     public string Example { get; init; } = "{}";
 }
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
-public abstract class Binding(string kind, Type message, Type? implementation = null) : Attribute
-{
-    public string Kind => kind;
-    public Type Message => message;
-    public Type? Implementation => implementation;
-}
-public sealed class HandlesAttribute<Q, T, H>() : Binding("handles", typeof(Q), typeof(H))
-    where Q : IRequest<T> where H : class, IHandler<Q, T>;
-public sealed class RequiresAttribute<Q>() : Binding("requires", typeof(Q)) where Q : IRequest;
-public sealed class PublishesAttribute<E>() : Binding("publishes", typeof(E)) where E : IEvent;
-public sealed class SubscribesAttribute<E, H>() : Binding("subscribes", typeof(E), typeof(H)) where E : IEvent where H : ISubscriber<E>;
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
-public abstract class Probe(string id, Type type, bool startup) : Attribute
-{
-    public string Id => id;
-    public Type Type => type;
-    public bool Startup => startup;
-}
-public sealed class StartupCheckAttribute<T>(string id) : Probe(id, typeof(T), true) where T : IStartupCheck;
-public sealed class ReadinessCheckAttribute<T>(string id) : Probe(id, typeof(T), false) where T : IReadinessCheck;

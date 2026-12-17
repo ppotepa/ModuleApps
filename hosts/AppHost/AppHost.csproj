@@ -2,7 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../../modules/Synchronization/Synchronization.csproj" />
     <ProjectReference Include="../../modules/Ephemeris/Ephemeris.csproj" />
-    <ProjectReference Include="../../platform/Core/Core.csproj" />
+    <ProjectReference Include="../../platform/Hosting/Hosting.csproj" />
     <ProjectReference Include="../../modules/NasaGateway/NasaGateway.csproj" />
     <ProjectReference Include="../../modules/Dashboard/Dashboard.csproj" />
     <ProjectReference Include="../../modules/Catalog/Catalog.csproj" />

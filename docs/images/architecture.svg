@@ -105,7 +105,7 @@
 <text x="332" y="863" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Versioned messages</text>
 <text x="332" y="888" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >and typed vectors</text>
 <path d="M583 815v85" stroke="#345065" stroke-width="2.4" fill="none" />
-<text x="605" y="831" font-size="20" fill="#60E3C3" font-weight="650" text-anchor="start" >Core</text>
+<text x="605" y="831" font-size="20" fill="#60E3C3" font-weight="650" text-anchor="start" >Hosting + Core</text>
 <text x="605" y="863" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Routing, health and</text>
 <text x="605" y="888" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >manifest generation</text>
 <path d="M860 815v85" stroke="#345065" stroke-width="2.4" fill="none" />

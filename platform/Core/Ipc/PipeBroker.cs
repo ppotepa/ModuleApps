@@ -80,7 +80,7 @@ public sealed class PipeBroker<Q, T>(bool demo) : BackgroundService, IHandler<Q,
         finally { mutex.Release(); }
     }
 
-    public static async Task ServeAsync(string name, IApplicationModule module)
+    public static async Task ServeAsync(string name, IAppModule module)
     {
         using var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         await pipe.ConnectAsync(10000);

@@ -3,10 +3,16 @@ using Neo;
 
 namespace Watchlist;
 
-[AppModule("neo.watchlist","1.0.0")]
-[Requires<GetApproaches>]
-[Subscribes<ApproachesChanged,UpdateWatchlist>]
-public sealed class WatchlistModule : AppModule { }
+public sealed class WatchlistModule : IAppModule
+{
+    public void Register(IModuleBuilder builder)
+    {
+        builder.WithIdentity("neo.watchlist", "1.0.0");
+        builder.Messages
+            .Require<GetApproaches>()
+            .Subscribe<ApproachesChanged, UpdateWatchlist>();
+    }
+}
 
 internal sealed class UpdateWatchlist(IClient<GetApproaches,ApproachesResult> catalog)
     : ISubscriber<ApproachesChanged>

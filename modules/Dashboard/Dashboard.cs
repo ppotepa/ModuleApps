@@ -1,29 +1,11 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 using Modules;
 using Neo;
 
 namespace Dashboard;
 
-[AppModule("neo.dashboard", "2.0.0")]
-[Requires<GetApproaches>]
-[Requires<EnsureCoverage>]
-[Requires<GetEncounter>]
-[Requires<GetTrack>]
-[Requires<GetTrajectory>]
-[Requires<GetOrbit>]
-[Requires<RefreshApproaches>]
-[Subscribes<ApproachesChanged, Changes>]
-public sealed class DashboardModule : AppModule
-{
-    public override void Configure(IServiceCollection services)
-    {
-        services.AddSingleton<Signal>();
-        services.AddSingleton<IModuleEndpoints, Endpoints>();
-    }
-}
 internal sealed class Signal { public long Version; }
 internal sealed class Changes(Signal signal) : ISubscriber<ApproachesChanged>
 {

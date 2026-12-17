@@ -39,13 +39,13 @@ The default `DEMO_KEY` has a limited NASA quota. Set `NASA_API_KEY` in the envir
 | Owner | What changes here | How the product consumes it |
 | --- | --- | --- |
 | Product repository | AppHost, version selection, integration tests and deployment | Restore packages, check out pinned source, test and publish one release |
-| Shared libraries | Abstractions defines interfaces. SDK registers modules. Contracts defines the messages apps exchange. | Each app builds against the public APIs it needs. |
-| Runtime library | Core implements routing, module composition and health supervision. | AppHost references Core directly. |
+| Shared libraries | Abstractions defines interfaces. SDK provides handler and pipeline helpers. Contracts defines the messages apps exchange. | Each app builds against the public APIs it needs. |
+| Runtime library | Core implements routing, module composition and health supervision. | AppHost uses Hosting to compose the product through Core. |
 | Individual app | Feature logic, private dependencies, tests and a public manifest | AppHost loads the selected implementation. Other apps use its message contracts. |
 
 For example, the product could restore Core, SDK, Abstractions and Contracts from NuGet and check out Catalog as a Git submodule for active development. A freshness policy change would advance only the Catalog commit in the product repository. A breaking change to the response schema would also need a new Contracts version and a migration plan for callers.
 
-The [build rules](modules/Directory.Build.targets) already reject direct project references from one app to another or from an app to Core (`MOD002`). The [host manifest](hosts/AppHost/application.json) checks expected module versions at startup. Git and NuGet would select the actual source and binaries at build time.
+The [build rules](modules/Directory.Build.targets) already reject direct project references from one app to another or from an app to Core or Hosting (`MOD002`). The [host manifest](hosts/AppHost/application.json) checks expected module versions at startup. Git and NuGet would select the actual source and binaries at build time.
 
 ### Runtime architecture
 
@@ -93,19 +93,54 @@ Start at the [public index](public/index.json). Each context page lists the oper
 
 | Module guide | Implementation | Owns |
 | --- | --- | --- |
-| [Catalog](public/neo.catalog/CONTEXT.md) | [Source](modules/Catalog/) | Coverage rules, SQLite, transactions and events |
-| [Synchronization](public/neo.synchronization/CONTEXT.md) | [Source](modules/Synchronization/) | Startup and periodic imports |
-| [NasaGateway](public/neo.nasa-gateway/CONTEXT.md) | [Source](modules/NasaGateway/) | NeoWs requests, validation and rate limits |
-| [Ephemeris](public/neo.ephemeris/CONTEXT.md) | [Source](modules/Ephemeris/) | Horizons vectors, caching and legacy operations |
-| [Dashboard](public/neo.dashboard/CONTEXT.md) | [Source](modules/Dashboard/) | HTTP, live updates, TypeScript and Three.js |
+| [Catalog](public/neo.catalog/CONTEXT.md) | [Register](modules/Catalog/CatalogModule.cs) | Coverage rules, SQLite, transactions and events |
+| [Synchronization](public/neo.synchronization/CONTEXT.md) | [Register](modules/Synchronization/SynchronizationModule.cs) | Startup and periodic imports |
+| [NasaGateway](public/neo.nasa-gateway/CONTEXT.md) | [Register](modules/NasaGateway/GatewayModule.cs) | NeoWs requests, validation and rate limits |
+| [Ephemeris](public/neo.ephemeris/CONTEXT.md) | [Register](modules/Ephemeris/EphemerisModule.cs) | Horizons vectors, caching and legacy operations |
+| [Dashboard](public/neo.dashboard/CONTEXT.md) | [Register](modules/Dashboard/DashboardModule.cs) | HTTP, live updates, TypeScript and Three.js |
 
 **Example change — adjust the freshness window.** Read the [EnsureCoverage contract](public/contracts/neo.catalog.ensure-coverage/v1.json), open [CoveragePolicy](modules/Catalog/Features/EnsureCoverage/CoveragePolicy.cs), check how [Importer](modules/Catalog/Features/EnsureCoverage/Importer.cs) groups days and update the [module tests](tests/ModuleTests/Program.cs). The scheduler still asks for coverage on the same cadence. The gateway still receives date ranges.
 
+### Registering an app
+
+[Program.cs](hosts/AppHost/Program.cs) selects the apps for a release with `ModuleApp.CreateBuilder(args)`. The host supplies configuration and chooses the gateway transport. Each app declares its own dependencies once in `IAppModule.Register`.
+
+```csharp
+public sealed class CatalogModule(string path, string source) : IAppModule
+{
+    public void Register(IModuleBuilder builder)
+    {
+        builder.WithIdentity("neo.catalog", "1.1.0");
+
+        builder.Messages
+            .Handle<GetApproaches, ApproachesResult, Read>()
+            .Handle<RefreshApproaches, long, Refresh>()
+            .Handle<EnsureCoverage, long, Ensure>()
+            .Require<FetchEarthApproaches>()
+            .Publish<ApproachesChanged>();
+
+        builder.Health
+            .AddStartupCheck<Schema>("catalog.schema")
+            .AddReadinessCheck<Storage>("catalog.storage");
+
+        builder.Services.AddSingleton(sp => new Store(path, source, sp.GetRequiredService<TimeProvider>()));
+        builder.Services.AddSingleton<Importer>();
+        builder.Services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(StorageBoundary<,>));
+    }
+}
+```
+
+`Messages` defines the public operations. `Health` declares the checks that gate startup and readiness. `Services` belongs to the module alone. The framework generates the public manifest from these registrations and validates the release before serving requests.
+
+See the [module author guide](MODULE-API.md) for a working subscriber, the registration rules and test helpers.
+
 ### Shared platform
 
-- [Abstractions](platform/Abstractions/Api.cs) defines `IApplicationModule`, typed requests and events. Callers use `IClient<Q, T>` and providers implement `IHandler<Q, T>`. Publishers and subscribers share an event type.
+- [Hosting](platform/Hosting/ModuleAppBuilder.cs) builds the web host, attaches module endpoints and background services, and exposes diagnostics.
+
+- [Abstractions](platform/Abstractions/Api.cs) defines `IAppModule`, typed requests and events. Callers use `IClient<Q, T>` and providers implement `IHandler<Q, T>`. Publishers and subscribers share an event type.
 - [Contracts](platform/Contracts/) defines messages. The build checks [released schemas](platform/Contracts/released.json). Introduce a new version for breaking changes and preserve existing consumers.
-- [SDK](platform/SDK/Module.cs) provides registration helpers. [Core](platform/Core/Composition.cs) composes modules, checks declarations and connects callers to handlers. The [host manifest](hosts/AppHost/application.json) pins expected module versions.
+- [SDK](platform/SDK/Module.cs) provides handler and pipeline helpers. [Core](platform/Core/Composition.cs) composes modules, checks declarations and connects callers to handlers. The [host manifest](hosts/AppHost/application.json) pins expected module versions.
 - The [boundary analyzer](platform/Analyzers/BoundaryAnalyzer.cs) checks module dependencies at build time. [Testing](platform/Testing/ModuleTest.cs) supports isolated module tests.
 
 ## Deployment

@@ -1,26 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
-using Microsoft.Extensions.DependencyInjection;
 using Modules;
 using Neo;
 
 namespace NasaGateway;
 
-[AppModule("neo.nasa-gateway", "1.1.0")]
-[Handles<FetchEarthApproaches, Approach[], Fetch>]
-public sealed class GatewayModule(bool demo, HttpMessageHandler? transport = null) : AppModule
-{
-    public override void Configure(IServiceCollection services)
-    {
-        services.AddSingleton(new Settings(demo, Environment.GetEnvironmentVariable("NASA_API_KEY") ?? "DEMO_KEY"));
-        services.AddSingleton(_ =>
-        {
-            var client = transport == null ? new HttpClient() : new HttpClient(transport, false);
-            client.Timeout = TimeSpan.FromSeconds(18);
-            return client;
-        });
-    }
-}
 internal sealed record Settings(bool Demo, string Key);
 internal sealed class Fetch(Settings settings, HttpClient http) : IHandler<FetchEarthApproaches, Approach[]>
 {

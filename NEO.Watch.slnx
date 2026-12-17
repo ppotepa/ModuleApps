@@ -14,6 +14,7 @@
     <Project Path="platform/Analyzers/Analyzers.csproj" />
     <Project Path="platform/Contracts/Contracts.csproj" />
     <Project Path="platform/Core/Core.csproj" />
+    <Project Path="platform/Hosting/Hosting.csproj" />
     <Project Path="platform/SDK/SDK.csproj" />
     <Project Path="platform/Testing/Testing.csproj" />
   </Folder>

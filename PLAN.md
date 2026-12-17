@@ -14,7 +14,7 @@ Jedna solucja NEO.Watch.sln składa aplikację z osobnych projektów .csproj. Ka
 
 | Projekt | Odpowiedzialność | Referencje wewnętrzne |
 |---|---|---|
-| platform/Abstractions | IApplicationModule, IMessageBus, IRequest<TReply>, IEvent, interfejsy handlerów | brak |
+| platform/Abstractions | IAppModule, IMessageBus, IRequest<TReply>, IEvent, interfejsy handlerów | brak |
 | platform/Contracts | Wersjonowane komunikaty i DTO NEO | Abstractions |
 | platform/Core | Uruchamianie i zatrzymywanie modułów, rejestr handlerów, transport w pamięci, diagnostyka | Abstractions |
 | modules/NasaGateway | HTTPS, klucz API, mapowanie odpowiedzi NASA na DTO | Abstractions, Contracts |
@@ -22,7 +22,7 @@ Jedna solucja NEO.Watch.sln składa aplikację z osobnych projektów .csproj. Ka
 | modules/Dashboard | ASP.NET Core, API dla przeglądarki, wykres i szczegóły | Abstractions, Contracts |
 | hosts/AppHost | Wybór modułów, konfiguracja transportu i wstrzykiwanie zależności | Core, Abstractions i wybrane moduły |
 
-Moduły implementują IApplicationModule. Host wiąże ich zadeklarowane operacje z IMessageBus. Żaden moduł nie odwołuje się do implementacji innego modułu ani nie czyta jego tabel. Core pozostaje niezależny od NASA. Test architektury pilnuje kierunku referencji.
+Moduły implementują IAppModule. Host wiąże ich zadeklarowane operacje z IMessageBus. Żaden moduł nie odwołuje się do implementacji innego modułu ani nie czyta jego tabel. Core pozostaje niezależny od NASA. Test architektury pilnuje kierunku referencji.
 
 ## Wymiana danych
 

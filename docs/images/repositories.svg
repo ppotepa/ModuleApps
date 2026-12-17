@@ -33,7 +33,7 @@
 <rect x="52" y="348" width="354" height="72" rx="9" fill="#18314a" stroke="#365878"/>
 <rect x="428" y="348" width="354" height="72" rx="9" fill="#18314a" stroke="#365878"/>
 <text x="69" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">SDK</text>
-<text x="69" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Module registration</text>
+<text x="69" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Handlers and pipelines</text>
 <text x="445" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">Contracts</text>
 <text x="445" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Versioned messages and DTOs</text>
 <rect x="52" y="432" width="730" height="64" rx="9" fill="#152c41" stroke="#365878"/>
@@ -46,7 +46,7 @@
 <circle cx="870" cy="310" r="4" fill="#0c1a28" stroke="#ffc177" stroke-width="2.5"/>
 <text x="888" y="327" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffc177">Runtime repository</text>
 <text x="850" y="362" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="550" fill="#ffc177">NuGet  /  Git submodule</text>
-<text x="850" y="406" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#f2f7ff">Core</text>
+<text x="850" y="406" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#f2f7ff">Hosting + Core</text>
 <text x="850" y="439" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">AppHost composes modules,</text>
 <text x="850" y="465" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">routes calls and supervises</text>
 <text x="850" y="491" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">readiness through Core.</text>
@@ -78,6 +78,6 @@
 <path d="M600 785v37m-7 -7l7 7 7 -7" stroke="#60e3c3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="30" y="825" width="1140" height="69" rx="14" fill="#122836" stroke="#345367"/>
 <text x="55" y="868" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#60e3c3">One release</text>
-<text x="227" y="868" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600" fill="#f2f7ff">AppHost + Core + selected modules</text>
+<text x="227" y="868" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600" fill="#f2f7ff">AppHost + Hosting + Core + modules</text>
 <text x="1145" y="868" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#bed0e1">One startup and readiness policy</text>
 </svg>

@@ -9,6 +9,8 @@ static void Assert(bool ok, string description)
     Console.WriteLine("PASS " + description);
 }
 
+RegistrationTests.Run();
+
 var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
 var clock = new Clock();
 var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);

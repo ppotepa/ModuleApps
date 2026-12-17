@@ -1,17 +1,30 @@
 using Modules;
 using Neo;
-using Runtime.Ipc;
+using Modules.Hosting;
+using NasaGateway;
 using Broker = Runtime.Ipc.PipeBroker<Neo.FetchEarthApproaches, Neo.Approach[]>;
 
-[AppModule("neo.nasa-gateway", "1.1.0")]
-[Handles<FetchEarthApproaches, Approach[], Forward>]
-[ReadinessCheck<Connection>("gateway.ipc")]
-internal sealed class GatewayProxy(Broker broker) : AppModule
+internal sealed class GatewayProxy(Broker broker) : IAppModule
 {
-    public override void Configure(IServiceCollection services)
+    internal static Task RunWorkerAsync(string pipe, bool demo)
+        => Broker.ServeAsync(pipe, new GatewayModule(demo));
+
+    internal static IAppModule Select(ModuleAppBuilder host, bool demo)
     {
-        services.AddSingleton(broker);
-        services.AddSingleton<IHostedService>(broker);
+        if (!host.Configuration.GetValue("IsolateGateway", false)) return new GatewayModule(demo);
+        var broker = new Broker(demo);
+        host.RequireAvailability(() => broker.Connected);
+        return new GatewayProxy(broker);
+    }
+
+    public void Register(IModuleBuilder builder)
+    {
+        builder.WithIdentity(GatewayModule.Id, GatewayModule.Version);
+        builder.Messages.Handle<FetchEarthApproaches, Approach[], Forward>();
+        builder.Health.AddReadinessCheck<Connection>("gateway.ipc");
+
+        builder.Services.AddSingleton(broker);
+        builder.Services.AddSingleton<IHostedService>(broker);
     }
 }
 

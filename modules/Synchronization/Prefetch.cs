@@ -1,20 +1,9 @@
 using Modules;
 using Neo;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Synchronization;
-
-[AppModule("neo.synchronization", "1.0.0")]
-[Requires<EnsureCoverage>]
-public sealed class SynchronizationModule(bool enabled = true) : AppModule
-{
-    public override void Configure(IServiceCollection services)
-    {
-        if (enabled) services.AddHostedService<Prefetch>();
-    }
-}
 
 internal sealed class Prefetch(TimeProvider clock, IAvailability health, IClient<EnsureCoverage, long> catalog, ILogger<Prefetch> logger) : BackgroundService
 {
