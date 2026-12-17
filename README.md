@@ -4,7 +4,7 @@ Explore a week of near-Earth asteroid encounters. Select a close approach, follo
 
 NEO Watch is also a **.NET 10 modular monolith** built for developers and coding agents. Five modules expose versioned contracts and ship in one release.
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Module guide](#working-on-one-module) · [Deployment](#deployment) · [Tests](#tests)
+[Quick start](#quick-start) · [Git and NuGet](#repository-boundaries) · [Runtime](#runtime-architecture) · [Module guide](#working-on-one-module) · [Deployment](#deployment) · [Tests](#tests)
 
 [![NEO Watch displaying the orbit of 2018 FQ4 and a week of asteroid encounters](docs/images/neo-watch.png)](docs/images/neo-watch.png)
 
@@ -25,6 +25,31 @@ Open [NEO Watch](http://127.0.0.1:5081) in a browser with WebGL 2. Choose a star
 The default `DEMO_KEY` has a limited NASA quota. Set `NASA_API_KEY` in the environment before starting to use your own [NASA API key](https://api.nasa.gov/). Append `--Demo=true` for an offline tour with a separate database of synthetic encounters and no 3D trajectories.
 
 ## Architecture
+
+### Repository boundaries
+
+**Today** this repository contains the [host](hosts/AppHost/), [platform](platform/) and [five apps](modules/) in one checkout. Local .NET project references connect them. There are no Git submodules or separately published ModuleApps packages.
+
+**Proposed layout** gives each app and shared library its own Git repository. The product repository selects the versions that ship together. Each component can use a NuGet package pinned to a version or a Git submodule pinned to a commit.
+
+[![Proposed ModuleApps Git layout with a product repository, shared libraries, host runtime and five independently versioned apps assembled into one release](docs/images/repositories.svg)](docs/images/repositories.svg)
+
+[Open the repository diagram](docs/images/repositories.svg)
+
+| Owner | What changes here | How the product consumes it |
+| --- | --- | --- |
+| Product repository | AppHost, version selection, integration tests and deployment | Restore packages, check out pinned source, test and publish one release |
+| Shared libraries | Abstractions defines interfaces. SDK registers modules. Contracts defines the messages apps exchange. | Each app builds against the public APIs it needs. |
+| Runtime library | Core implements routing, module composition and health supervision. | AppHost references Core directly. |
+| Individual app | Feature logic, private dependencies, tests and a public manifest | AppHost loads the selected implementation. Other apps use its message contracts. |
+
+For example, the product could restore Core, SDK, Abstractions and Contracts from NuGet and check out Catalog as a Git submodule for active development. A freshness policy change would advance only the Catalog commit in the product repository. A breaking change to the response schema would also need a new Contracts version and a migration plan for callers.
+
+The [build rules](modules/Directory.Build.targets) already reject direct project references from one app to another or from an app to Core (`MOD002`). The [host manifest](hosts/AppHost/application.json) checks expected module versions at startup. Git and NuGet would select the actual source and binaries at build time.
+
+### Runtime architecture
+
+Repository boundaries and process boundaries are separate decisions. By default all five apps run inside AppHost, each with its own dependency injection container. Only NasaGateway can currently move to a separate process through [optional IPC](#optional-process-isolation).
 
 [![All five modules in AppHost, the shared platform, SQLite, browser, NASA APIs and optional gateway worker](docs/images/architecture.svg)](docs/images/architecture.svg)
 
@@ -82,12 +107,6 @@ Start at the [public index](public/index.json). Each context page lists the oper
 - [Contracts](platform/Contracts/) defines messages. The build checks [released schemas](platform/Contracts/released.json). Introduce a new version for breaking changes and preserve existing consumers.
 - [SDK](platform/SDK/Module.cs) provides registration helpers. [Core](platform/Core/Composition.cs) composes modules, checks declarations and connects callers to handlers. The [host manifest](hosts/AppHost/application.json) pins expected module versions.
 - The [boundary analyzer](platform/Analyzers/BoundaryAnalyzer.cs) checks module dependencies at build time. [Testing](platform/Testing/ModuleTest.cs) supports isolated module tests.
-
-### From a flat repository to packages
-
-Today, a single checkout contains the host, platform, modules and tests. Local project references connect them. There are no Git submodules.
-
-For separate ownership, publish **Abstractions, Contracts, Core and the SDK** as versioned NuGet packages. Modules could ship as packages too. Where teams need editable source, pin the corresponding platform or module repositories as Git submodules. Keep the application manifest, version selection, integration tests and release pipeline in the root repository. Either layout can preserve the same runtime and single deployment.
 
 ## Deployment
 

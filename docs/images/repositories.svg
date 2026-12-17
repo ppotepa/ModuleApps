@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920" role="img" aria-labelledby="title desc">
+<title id="title">ModuleApps proposed repository boundaries</title><desc id="desc">The product repository selects NuGet versions or Git submodule commits for the platform and five apps. Apps use SDK and Contracts built on Abstractions. AppHost uses Core and the selected app modules to build a single release.</desc>
+<rect x="0" y="0" width="1200" height="920" rx="18" fill="#091520" stroke="none"/>
+<text x="32" y="53" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#f2f7ff">ModuleApps</text>
+<text x="256" y="53" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="400" fill="#bed0e1">Repository boundaries</text>
+<rect x="923" y="22" width="247" height="43" rx="21" fill="#32291e" stroke="#735733"/>
+<text x="1046" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffc177">PROPOSED LAYOUT</text>
+<rect x="30" y="88" width="1140" height="158" rx="14" fill="#112537" stroke="#32536a"/>
+<path d="M58 112v20m0 -5q16 0 16 -10" stroke="#60e3c3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="112" r="4" fill="#0c1a28" stroke="#60e3c3" stroke-width="2.5"/>
+<circle cx="58" cy="134" r="4" fill="#0c1a28" stroke="#60e3c3" stroke-width="2.5"/>
+<circle cx="74" cy="114" r="4" fill="#0c1a28" stroke="#60e3c3" stroke-width="2.5"/>
+<text x="92" y="131" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#60e3c3">Product repository  /  NEO Watch</text>
+<text x="55" y="174" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="650" fill="#f2f7ff">AppHost  ·  application.json</text>
+<text x="55" y="211" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#bed0e1">Integration tests and release pipeline</text>
+<text x="492" y="130" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#bed0e1">PIN EACH LIBRARY AND APP</text>
+<rect x="490" y="151" width="284" height="72" rx="9" fill="#182f49" stroke="#42668a"/>
+<text x="509" y="180" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#8cc6ff">NuGet package</text>
+<text x="509" y="207" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#f2f7ff">Exact package version</text>
+<text x="807" y="193" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="600" fill="#bed0e1">or</text>
+<rect x="840" y="151" width="304" height="72" rx="9" fill="#113634" stroke="#34756c"/>
+<text x="859" y="180" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#60e3c3">Git submodule</text>
+<text x="859" y="207" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#f2f7ff">Exact source commit</text>
+<path d="M418 246v39m-7 -7l7 7 7 -7" stroke="#8cc6ff" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1006 246v39m-7 -7l7 7 7 -7" stroke="#ffc177" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="287" width="775" height="230" rx="14" fill="#0e2032" stroke="#345774"/>
+<path d="M58 308v20m0 -5q16 0 16 -10" stroke="#8cc6ff" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="308" r="4" fill="#0c1a28" stroke="#8cc6ff" stroke-width="2.5"/>
+<circle cx="58" cy="330" r="4" fill="#0c1a28" stroke="#8cc6ff" stroke-width="2.5"/>
+<circle cx="74" cy="310" r="4" fill="#0c1a28" stroke="#8cc6ff" stroke-width="2.5"/>
+<text x="92" y="327" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#8cc6ff">Shared library repositories</text>
+<text x="779" y="326" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="550" fill="#8cc6ff">NuGet  /  Git submodule</text>
+<rect x="52" y="348" width="354" height="72" rx="9" fill="#18314a" stroke="#365878"/>
+<rect x="428" y="348" width="354" height="72" rx="9" fill="#18314a" stroke="#365878"/>
+<text x="69" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">SDK</text>
+<text x="69" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Module registration</text>
+<text x="445" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">Contracts</text>
+<text x="445" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Versioned messages and DTOs</text>
+<rect x="52" y="432" width="730" height="64" rx="9" fill="#152c41" stroke="#365878"/>
+<text x="69" y="472" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">Abstractions</text>
+<text x="245" y="471" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#bed0e1">Module, handler and client interfaces</text>
+<rect x="827" y="287" width="343" height="230" rx="14" fill="#261f1b" stroke="#795b3e"/>
+<path d="M854 308v20m0 -5q16 0 16 -10" stroke="#ffc177" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="854" cy="308" r="4" fill="#0c1a28" stroke="#ffc177" stroke-width="2.5"/>
+<circle cx="854" cy="330" r="4" fill="#0c1a28" stroke="#ffc177" stroke-width="2.5"/>
+<circle cx="870" cy="310" r="4" fill="#0c1a28" stroke="#ffc177" stroke-width="2.5"/>
+<text x="888" y="327" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffc177">Runtime repository</text>
+<text x="850" y="362" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="550" fill="#ffc177">NuGet  /  Git submodule</text>
+<text x="850" y="406" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#f2f7ff">Core</text>
+<text x="850" y="439" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">AppHost composes modules,</text>
+<text x="850" y="465" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">routes calls and supervises</text>
+<text x="850" y="491" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">readiness through Core.</text>
+<path d="M418 517v54m-7 -7l7 7 7 -7" stroke="#8cc6ff" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="551" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="550" fill="#8cc6ff">Shared APIs available to every app</text>
+<rect x="30" y="573" width="1140" height="212" rx="14" fill="#0d242a" stroke="#30655f"/>
+<path d="M58 594v20m0 -5q16 0 16 -10" stroke="#60e3c3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="594" r="4" fill="#0c1a28" stroke="#60e3c3" stroke-width="2.5"/>
+<circle cx="58" cy="616" r="4" fill="#0c1a28" stroke="#60e3c3" stroke-width="2.5"/>
+<circle cx="74" cy="596" r="4" fill="#0c1a28" stroke="#60e3c3" stroke-width="2.5"/>
+<text x="92" y="613" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#60e3c3">App repositories</text>
+<text x="1143" y="612" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="550" fill="#60e3c3">Each app ships as a NuGet package or Git submodule</text>
+<rect x="50" y="636" width="210" height="81" rx="9" fill="#14383c" stroke="#34625e"/>
+<text x="155" y="670" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#f2f7ff">Dashboard</text>
+<text x="155" y="698" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" fill="#bed0e1">HTTP and 3D UI</text>
+<rect x="272" y="636" width="210" height="81" rx="9" fill="#14383c" stroke="#34625e"/>
+<text x="377" y="670" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#f2f7ff">Catalog</text>
+<text x="377" y="698" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" fill="#bed0e1">SQLite and imports</text>
+<rect x="494" y="636" width="210" height="81" rx="9" fill="#14383c" stroke="#34625e"/>
+<text x="599" y="670" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#f2f7ff">Synchronization</text>
+<text x="599" y="698" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" fill="#bed0e1">Refresh schedule</text>
+<rect x="716" y="636" width="210" height="81" rx="9" fill="#14383c" stroke="#34625e"/>
+<text x="821" y="670" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#f2f7ff">NasaGateway</text>
+<text x="821" y="698" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" fill="#bed0e1">NeoWs adapter</text>
+<rect x="938" y="636" width="210" height="81" rx="9" fill="#14383c" stroke="#34625e"/>
+<text x="1043" y="670" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#f2f7ff">Ephemeris</text>
+<text x="1043" y="698" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" fill="#bed0e1">JPL vectors</text>
+<text x="600" y="758" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="500" fill="#f2f7ff">Each app owns its implementation, tests and public manifest. Apps exchange typed messages.</text>
+<path d="M600 785v37m-7 -7l7 7 7 -7" stroke="#60e3c3" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="825" width="1140" height="69" rx="14" fill="#122836" stroke="#345367"/>
+<text x="55" y="868" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#60e3c3">One release</text>
+<text x="227" y="868" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600" fill="#f2f7ff">AppHost + Core + selected modules</text>
+<text x="1145" y="868" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" fill="#bed0e1">One startup and readiness policy</text>
+</svg>
