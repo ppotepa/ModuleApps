@@ -3,4 +3,5 @@
   <Project Path="Stock.Contracts/Stock.Contracts.csproj" />
   <Project Path="Stockroom/Stockroom.csproj" />
   <Project Path="Warehouse/Warehouse.csproj" />
+  <Project Path="tests/Stockroom.Tests.csproj" />
 </Solution>

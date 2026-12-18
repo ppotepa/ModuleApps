@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../platform/Analyzers/Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="ModuleProjectBoundary" BeforeTargets="ResolveProjectReferences">
+    <Error Condition="'%(ProjectReference.Filename)' == 'Core' Or '%(ProjectReference.Filename)' == 'Hosting' Or $([System.String]::Copy('%(ProjectReference.FullPath)').Replace('\','/').Contains('/modules/'))" Text="MOD002: forbidden project reference %(ProjectReference.Identity)" />
+  </Target>
+</Project>

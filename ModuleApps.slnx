@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/platform/">
+    <Project Path="platform/Diagnostics/Diagnostics.csproj" />
+    <Project Path="platform/Abstractions/Abstractions.csproj" />
+    <Project Path="platform/Analyzers/Analyzers.csproj" />
+    <Project Path="platform/AspNetCore/AspNetCore.csproj" />
+    <Project Path="platform/Core/Core.csproj" />
+    <Project Path="platform/Hosting/Hosting.csproj" />
+    <Project Path="platform/ModuleHost/ModuleHost.csproj" />
+    <Project Path="platform/SDK/SDK.csproj" />
+    <Project Path="platform/Testing/Testing.csproj" />
+    <Project Path="platform/Transport.InProcess/Transport.InProcess.csproj" />
+    <Project Path="platform/Transport.IPC/Transport.IPC.csproj" />
+  </Folder>
+  <Folder Name="/samples/NeoWatch/">
+    <Project Path="samples/NeoWatch/contracts/Catalog/Catalog.Contracts.csproj" />
+    <Project Path="samples/NeoWatch/contracts/Ephemeris/Ephemeris.Contracts.csproj" />
+    <Project Path="samples/NeoWatch/contracts/NasaGateway/NasaGateway.Contracts.csproj" />
+    <Project Path="samples/NeoWatch/contracts/Observations/Observations.Contracts.csproj" />
+    <Project Path="samples/NeoWatch/hosts/AppHost/AppHost.csproj" />
+    <Project Path="samples/NeoWatch/modules/Catalog/Catalog.csproj" />
+    <Project Path="samples/NeoWatch/modules/Dashboard/Dashboard.csproj" />
+    <Project Path="samples/NeoWatch/modules/Ephemeris/Ephemeris.csproj" />
+    <Project Path="samples/NeoWatch/modules/NasaGateway/NasaGateway.csproj" />
+    <Project Path="samples/NeoWatch/modules/Synchronization/Synchronization.csproj" />
+    <Project Path="samples/NeoWatch/tests/ModuleTests/ModuleTests.csproj" />
+  </Folder>
+  <Folder Name="/samples/Stockroom/">
+    <Project Path="samples/Stockroom/Counter/Counter.csproj" />
+    <Project Path="samples/Stockroom/Stock.Contracts/Stock.Contracts.csproj" />
+    <Project Path="samples/Stockroom/Stockroom/Stockroom.csproj" />
+    <Project Path="samples/Stockroom/tests/Stockroom.Tests.csproj" />
+    <Project Path="samples/Stockroom/Warehouse/Warehouse.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReplicaLab/ReplicaLab.csproj" />
+    <Project Path="tests/Runtime/RuntimeTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,20 @@
+{
+  "id": "neo.ephemeris",
+  "version": "1.0.0",
+  "manifestVersion": 1,
+  "required": false,
+  "execution": "singleton",
+  "handles": [
+    "neo.nasa.orbit@1",
+    "neo.nasa.orbit@2",
+    "neo.nasa.track@1",
+    "neo.nasa.track@2"
+  ],
+  "requires": [
+    "neo.nasa.orbit@2",
+    "neo.nasa.track@2"
+  ],
+  "publishes": [],
+  "subscribes": [],
+  "checks": []
+}

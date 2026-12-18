@@ -1,0 +1,14 @@
+{
+  "id": "stock.counter",
+  "version": "1.0.0",
+  "manifestVersion": 1,
+  "required": true,
+  "execution": "singleton",
+  "handles": [],
+  "requires": [
+    "stock.lookup@1"
+  ],
+  "publishes": [],
+  "subscribes": [],
+  "checks": []
+}

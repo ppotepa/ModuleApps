@@ -6,10 +6,12 @@ namespace Modules.Hosting.Ipc;
 // Only the browser-facing request enters via the host. Module calls use PeerTransport.
 internal static class HttpBridge
 {
-    internal static void Map(WebApplication web, HttpClient client)
+    internal static void Map(WebApplication web, PeerNetwork network, Runtime.Unit unit)
     {
         web.MapFallback("{**path}", async ctx =>
         {
+            var node = network.DirectoryView.Candidates(unit, null, false)[0];
+            var client = network[node];
             var input = ctx.Request;
             var url = new Uri(client.BaseAddress!, input.Path.ToUriComponent() + input.QueryString.ToUriComponent());
             if (url.Authority != client.BaseAddress!.Authority) { ctx.Response.StatusCode = 400; return; }

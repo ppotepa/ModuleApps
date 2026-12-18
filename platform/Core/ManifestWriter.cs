@@ -15,6 +15,7 @@ internal static class ManifestWriter
             version = unit.Info.Version,
             manifestVersion = 1,
             required = unit.Required,
+            execution = unit.Stateless ? "stateless" : "singleton",
             handles = Keys("handles"),
             requires = Keys("requires"),
             publishes = Keys("publishes"),

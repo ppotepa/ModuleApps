@@ -8,6 +8,8 @@ namespace Modules.Hosting.Ipc;
 // All processes derive the same address book from one release and a fresh launch ID.
 internal sealed class PeerNetwork : IDisposable
 {
+    internal readonly Deployment Deployment;
+    internal readonly InstanceDirectory DirectoryView;
     internal readonly long MaximumFrameBytes;
     internal readonly string Launch;
     internal readonly int Node;
@@ -19,11 +21,14 @@ internal sealed class PeerNetwork : IDisposable
     internal string Address(int node) => OperatingSystem.IsWindows()
         ? $"ma-{Launch}-{node}" : Path.Combine(directory, $"{node}.sock");
 
-    internal PeerNetwork(Composition app, HashSet<string> isolated, WorkerPlan? worker)
+    internal PeerNetwork(Composition app, HashSet<string> isolated, WorkerPlan? worker, Deployment deployment)
     {
         // Reserve space for the JSON envelope, call path and Base64 payload.
         MaximumFrameBytes = Math.Min(int.MaxValue, Math.Max(1024 * 1024, app.Limits.MaximumBytes * 4L / 3 + 65536));
-        Workers = ExecutionPlanner.Assign(app, isolated);
+        Deployment = deployment;
+        app.Node = worker?.Node ?? 0;
+        Workers = ExecutionPlanner.Assign(app, isolated, deployment);
+        DirectoryView = new InstanceDirectory(Workers);
         Launch = worker?.Launch ?? Guid.NewGuid().ToString("N");
         Node = worker?.Node ?? 0;
         if (worker != null && (Node < 1 || Node > Workers.Length)) throw new InvalidOperationException("Invalid worker node");
@@ -34,7 +39,7 @@ internal sealed class PeerNetwork : IDisposable
         directory = Path.Combine(Path.GetTempPath(), "ma-" + Launch);
         if (!OperatingSystem.IsWindows() && Node == 0)
             Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        var factory = new PeerClientFactory(this);
+        var factory = new PeerClientFactory(Address, MaximumFrameBytes, Release, Node);
         clients = Enumerable.Range(0, Workers.Length + 1).Select(i => new Lazy<HttpClient>(() => factory.Create(i))).ToArray();
     }
 

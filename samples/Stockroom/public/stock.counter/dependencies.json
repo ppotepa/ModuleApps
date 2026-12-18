@@ -1,0 +1,6 @@
+[
+  {
+    "operation": "stock.lookup@1",
+    "provider": "stock.warehouse"
+  }
+]

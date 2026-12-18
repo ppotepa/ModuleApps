@@ -1,0 +1,54 @@
+{
+  "idempotent": true,
+  "runtimeErrors": [
+    "timeout",
+    "unavailable"
+  ],
+  "key": "stock.lookup@1",
+  "description": "Units on hand for a SKU. Unknown SKUs return zero.",
+  "timeoutMs": 25000,
+  "errors": [],
+  "example": {
+    "sku": null
+  },
+  "sideEffects": false,
+  "type": "Stock.Lookup",
+  "response": "Stock.Balance",
+  "kind": "query",
+  "inputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "sku": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "sku"
+    ]
+  },
+  "outputSchema": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "sku": {
+        "type": "string"
+      },
+      "units": {
+        "type": [
+          "string",
+          "integer"
+        ],
+        "pattern": "^-?(?:0|[1-9]\\d*)$"
+      }
+    },
+    "required": [
+      "sku",
+      "units"
+    ]
+  }
+}

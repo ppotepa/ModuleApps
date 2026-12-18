@@ -14,7 +14,7 @@ public sealed record TransportEnvelope(
     int Depth,
     string[] CallPath,
     byte[] Payload,
-    Guid DispatchId = default);
+    Guid DispatchId = default, string? PartitionKey = null);
 
 /// <summary>A successful payload or a stable application error code.</summary>
 public sealed record TransportReply(byte[]? Payload = null, string? ErrorCode = null);

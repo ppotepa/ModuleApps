@@ -1,6 +1,6 @@
 # ModuleApps CLI
 
-The local developer CLI uses only the Python standard library. Run it from the workspace root with Python 3.
+The local developer CLI uses only the Python standard library. Run it from the workspace root with Python 3.10 or later.
 
 ```powershell
 python tools/ModuleApps.Cli/moduleapps.py list
@@ -9,7 +9,32 @@ python tools/ModuleApps.Cli/moduleapps.py graph
 python tools/ModuleApps.Cli/moduleapps.py validate
 ```
 
-Add `--root D:\Git\modules-apps` to run a command from a different directory.
+The CLI and MCP server discover the nearest `moduleapps.json` in the current directory or its parents. This repository's root file selects `samples/NeoWatch`. An explicit `--root` before the command selects another product. All workspace paths and relative output files resolve from that product.
+
+```powershell
+python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom inspect Warehouse
+python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom test Warehouse
+python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom mcp
+```
+
+## Workspace configuration
+
+```json
+{
+  "schemaVersion": 1,
+  "name": "Stockroom",
+  "solution": "Stockroom.slnx",
+  "host": "Stockroom",
+  "modules": ".",
+  "contracts": "Stock.Contracts",
+  "manifests": "public",
+  "tests": "tests",
+  "testProject": "tests/Stockroom.Tests.csproj",
+  "sdkProject": "../../platform/SDK/SDK.csproj"
+}
+```
+
+The solution and host fields provide registration hints. The module, contract, test and manifest directories must remain inside the workspace. The test command runs the configured executable test project. The optional `sdkProject` selects a local SDK project for scaffolding. Omit it for a NuGet reference. Copy the entire `tools/ModuleApps.Cli` directory, including its templates, to use the tools outside this repository. Export fresh public manifests from your product host with `--Export public` before validation.
 
 ## Create a module
 
@@ -42,7 +67,7 @@ The context pack contains the module's public maps, relevant contract schemas, r
 python tools/ModuleApps.Cli/moduleapps.py context-benchmark Catalog --feature EnsureCoverage
 ```
 
-The JSON report measures files, UTF-8 bytes, characters and an explicitly rough size estimate (`characters / 4`). Its baseline is source-like files under `modules`, `platform`, `contracts`, `public` and `tests`, excluding build output and dependency directories. It measures context size only. It does not claim tokenizer counts, elapsed-time improvements or LLM quality.
+The JSON report measures files, UTF-8 bytes, characters and an explicitly rough size estimate (`characters / 4`). Its baseline is source-like files in the configured module, contract, manifest and test directories, excluding build output and dependency directories. It measures context size only. It does not claim tokenizer counts, elapsed-time improvements or LLM quality.
 
 ## Run module tests
 
@@ -50,7 +75,7 @@ The JSON report measures files, UTF-8 bytes, characters and an explicitly rough 
 python tools/ModuleApps.Cli/moduleapps.py test Catalog
 ```
 
-This checkout has one shared module-test executable, so the command runs the common suite. A module-specific test project will be selected automatically once the workspace gives it a dedicated convention.
+The module argument checks membership before running the product’s shared test executable.
 
 ## Read-only MCP tools
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -18,10 +19,10 @@ class Scaffolder:
         module_id = module_id or ("sample." + name.casefold())
         if not re.fullmatch(r"[a-z][a-z0-9.-]*", module_id):
             raise WorkspaceError("Module ID must start with a lowercase letter and use lowercase letters, digits, dots or hyphens.")
-        target = self.workspace.root / "modules" / name
+        target = self.workspace.modules_dir / name
         if target.exists():
             raise WorkspaceError(f"Target already exists: {target.relative_to(self.workspace.root)}")
-        index_path = self.workspace.root / "public" / "index.json"
+        index_path = self.workspace.manifests / "index.json"
         if index_path.is_file():
             try:
                 import json
@@ -31,11 +32,17 @@ class Scaffolder:
             if module_id in existing:
                 raise WorkspaceError(f"Module ID already exists: {module_id}")
 
-        template_root = self.workspace.root / "templates" / "ModuleApp"
+        template_root = Path(__file__).resolve().parent / "templates" / "ModuleApp"
         cs_template = (template_root / "Module.cs.template").read_text(encoding="utf-8")
         project_template = (template_root / "Module.csproj.template").read_text(encoding="utf-8")
         cs = cs_template.replace("{{MODULE_NAME}}", name).replace("{{MODULE_ID}}", module_id)
         project = project_template.replace("{{MODULE_NAME}}", name)
+        sdk = self.workspace.config.get("sdkProject")
+        if sdk:
+            from xml.sax.saxutils import quoteattr
+            relative = Path(os.path.relpath(self.workspace.root / sdk, target)).as_posix()
+            project = project.replace('<PackageReference Include="ModuleApps.SDK" Version="0.3.0" />',
+                                      f'<ProjectReference Include={quoteattr(relative)} />')
         target.mkdir(parents=True)
         (target / f"{name}Module.cs").write_text(cs, encoding="utf-8")
         (target / f"{name}.csproj").write_text(project, encoding="utf-8")

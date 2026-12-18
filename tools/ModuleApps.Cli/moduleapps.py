@@ -37,7 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
     impact.add_argument("operation")
     context = commands.add_parser("context", help="Generate a focused module context pack")
     context.add_argument("module")
-    context.add_argument("--feature", help="Feature folder, for example EnsureCoverage")
+    context.add_argument("--feature", help="Feature folder within the selected module")
     context.add_argument("--output", type=Path, help="Write the generated context to this path")
     benchmark = commands.add_parser("context-benchmark", help="Compare focused context size with source-repository size")
     benchmark.add_argument("module")
@@ -65,7 +65,7 @@ def render_inspect(workspace: Workspace, name: str) -> str:
     if manifest.get("checks"):
         lines.append("checks:")
         lines.extend(f"  {item['phase']}: {item['id']}" for item in manifest["checks"])
-    lines += ["", f"source: modules/{workspace.source_module_dir(module_id)}"]
+    lines += ["", f"source: {(workspace.modules_dir / workspace.source_module_dir(module_id)).relative_to(workspace.root)}"]
     return "\n".join(lines)
 
 
@@ -112,8 +112,10 @@ def render_impact(workspace: Workspace, operation: str) -> str:
 def run_test(workspace: Workspace, module: str | None, no_build: bool) -> int:
     if module:
         workspace.manifest(module)
-        print(f"This checkout has one shared module test executable. The selected module is present in that suite.")
-    command = ["dotnet", "run", "--project", "tests/ModuleTests/ModuleTests.csproj", "--configuration", "Release"]
+    project = workspace.path(workspace.config.get("testProject", ""))
+    if not project.is_file():
+        raise WorkspaceError(f"Test project missing: {project}")
+    command = ["dotnet", "run", "--project", str(project), "--configuration", "Release"]
     if no_build:
         command.append("--no-build")
     print("$ " + " ".join(command))
@@ -143,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "new":
             target = Scaffolder(workspace).create_module(args.name, args.module_id)
             print(f"Created {target.relative_to(workspace.root)}")
-            print("Next: add the project to NEO.Watch.slnx, select it in hosts/AppHost/Program.cs, and add its version to application.json.")
+            print("Register the module in", workspace.config.get("host", "your host"), "and add it to", workspace.config.get("solution", "the solution"))
         elif args.command == "inspect":
             print(render_inspect(workspace, args.module))
         elif args.command == "graph":

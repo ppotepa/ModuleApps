@@ -1,0 +1,14 @@
+{
+  "id": "stock.warehouse",
+  "version": "1.0.0",
+  "manifestVersion": 1,
+  "required": true,
+  "execution": "stateless",
+  "handles": [
+    "stock.lookup@1"
+  ],
+  "requires": [],
+  "publishes": [],
+  "subscribes": [],
+  "checks": []
+}

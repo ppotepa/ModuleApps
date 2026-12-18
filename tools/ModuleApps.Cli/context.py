@@ -19,6 +19,8 @@ class ContextGenerator:
         module_id = self.workspace.resolve_module(module_name, modules)
         manifest = modules[module_id]
         selected: dict[str, str] = {}
+        public = self.workspace.manifests.relative_to(self.workspace.root).as_posix()
+        modules_path = self.workspace.modules_dir.relative_to(self.workspace.root).as_posix()
 
         def add(relative: str, heading: str | None = None) -> None:
             path = (self.workspace.root / relative).resolve()
@@ -35,30 +37,30 @@ class ContextGenerator:
                 content = path.read_text(encoding="utf-8-sig")
             except UnicodeDecodeError:
                 return
-            label = relative.replace("\\", "/")
+            label = path.relative_to(self.workspace.root).as_posix()
             selected[label] = f"## {heading or label}\n\n```{path.suffix.lstrip('.')}\n{content.rstrip()}\n```"
 
-        add(f"public/{module_id}/CONTEXT.md", f"{module_id} public context")
-        add(f"public/{module_id}/API.md", f"{module_id} public API")
-        add(f"public/{module_id}/module.json", f"{module_id} module manifest")
-        add(f"public/{module_id}/dependencies.json", f"{module_id} dependencies")
+        add(f"{public}/{module_id}/CONTEXT.md", f"{module_id} public context")
+        add(f"{public}/{module_id}/API.md", f"{module_id} public API")
+        add(f"{public}/{module_id}/module.json", f"{module_id} module manifest")
+        add(f"{public}/{module_id}/dependencies.json", f"{module_id} dependencies")
         module_dir = self.workspace.source_module_dir(module_id)
-        for registration in sorted((self.workspace.root / "modules" / module_dir).glob("*Module.cs")):
+        for registration in sorted((self.workspace.modules_dir / module_dir).glob("*Module.cs")):
             add(registration.relative_to(self.workspace.root).as_posix(), f"{module_id} registration")
-        add(f"modules/{module_dir}/{module_dir}.csproj", f"{module_id} project dependencies")
-        add("modules/Directory.Build.targets", "Module project boundary rules")
+        add(f"{modules_path}/{module_dir}/{module_dir}.csproj", f"{module_id} project dependencies")
+        add(f"{modules_path}/Directory.Build.targets", "Module project boundary rules")
 
         operation_keys = set(manifest.get("handles", [])) | set(manifest.get("requires", []))
         operation_keys |= set(manifest.get("publishes", [])) | set(manifest.get("subscribes", []))
         providers = self.workspace.operations()
         for operation in sorted(operation_keys):
             contract_name, version = operation.rsplit("@", 1)
-            add(f"public/contracts/{contract_name}/v{version}.json", f"Contract {operation}")
+            add(f"{public}/contracts/{contract_name}/v{version}.json", f"Contract {operation}")
             owner = providers.get(operation, (None, None))[0]
             if owner and owner != module_id:
-                add(f"public/{owner}/CONTEXT.md", f"Provider {owner}")
+                add(f"{public}/{owner}/CONTEXT.md", f"Provider {owner}")
 
-        module_root = self.workspace.root / "modules" / module_dir
+        module_root = self.workspace.modules_dir / module_dir
         if feature:
             feature_root = self._find_feature(module_root, feature)
             if feature_root is None or not feature_root.resolve().is_relative_to(module_root.resolve()):
@@ -71,7 +73,7 @@ class ContextGenerator:
             generic_names = {"handler", "query", "command", "request", "response", "model", "service"}
             terms.update(path.stem.casefold() for path in feature_root.glob("*.cs")
                          if path.stem.casefold() not in generic_names)
-            for base in (self.workspace.root / "tests", module_root / "Tests", module_root / "tests"):
+            for base in (self.workspace.tests, module_root / "Tests", module_root / "tests"):
                 if not base.exists():
                     continue
                 for path in base.rglob("*"):
@@ -123,12 +125,12 @@ class ContextGenerator:
     def benchmark(self, module_name: str, feature: str | None = None) -> dict[str, int | str]:
         focused, focused_paths = self.build(module_name, feature)
         # Deterministic source baseline. It measures files/bytes, never model latency or quality.
-        baseline_paths = [
-            path for directory in ("modules", "platform", "contracts", "public", "tests")
-            for path in (self.workspace.root / directory).rglob("*")
+        baseline_paths = {
+            path for directory in (self.workspace.modules_dir, self.workspace.contracts, self.workspace.manifests, self.workspace.tests)
+            for path in directory.rglob("*") if path.resolve().is_relative_to(self.workspace.root)
             if path.is_file() and path.suffix in SOURCE_SUFFIXES
             and not any(part in {"node_modules", "bin", "obj"} or part.startswith(".test-") for part in path.parts)
-        ]
+        }
         baseline = sum(path.stat().st_size for path in baseline_paths)
         focused_bytes = len(focused.encode("utf-8"))
         focused_chars = len(focused)

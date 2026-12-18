@@ -30,7 +30,7 @@ class ModuleAppsCliTests(unittest.TestCase):
         from workspace import Workspace
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            shutil.copytree(ROOT / "public", root / "public")
+            shutil.copytree(ROOT / "samples/NeoWatch/public", root / "public")
             path = root / "public/neo.catalog/module.json"
             manifest = json.loads(path.read_text(encoding="utf-8-sig"))
             manifest["requires"].append("missing.query@1")
@@ -69,17 +69,29 @@ class ModuleAppsCliTests(unittest.TestCase):
         self.assertIn("neo.dashboard", result.stdout)
         self.assertIn("neo.synchronization", result.stdout)
 
+    def test_stockroom_without_repository_layout(self) -> None:
+        from workspace import Workspace
+        from context import ContextGenerator
+        with tempfile.TemporaryDirectory() as temporary:
+            sample = Path(temporary)
+            shutil.copytree(ROOT / "samples/Stockroom/public", sample / "metadata")
+            shutil.copytree(ROOT / "samples/Stockroom/Warehouse", sample / "src/Warehouse",
+                            ignore=shutil.ignore_patterns("bin", "obj"))
+            (sample / "moduleapps.json").write_text(json.dumps({
+                "schemaVersion": 1, "modules": "src", "manifests": "metadata"
+            }))
+            workspace = Workspace.discover(sample / "src/Warehouse")
+            self.assertEqual(list(workspace.validate())[0].severity, "ok")
+            context, _ = ContextGenerator(workspace).build("Warehouse")
+            self.assertIn("src/Warehouse/WarehouseModule.cs", context)
+            self.assertIn("metadata/stock.warehouse/module.json", context)
+
     def test_new_module_scaffold(self) -> None:
         from scaffold import Scaffolder
         from workspace import Workspace, WorkspaceError
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "NEO.Watch.slnx").write_text("<Solution />", encoding="utf-8")
-            (root / "templates/ModuleApp").mkdir(parents=True)
-            for name in ("Module.cs.template", "Module.csproj.template"):
-                (root / "templates/ModuleApp" / name).write_text(
-                    (ROOT / "templates/ModuleApp" / name).read_text(encoding="utf-8"), encoding="utf-8")
             workspace = Workspace(root)
             target = Scaffolder(workspace).create_module("Billing", "shop.billing")
             source = (target / "BillingModule.cs").read_text(encoding="utf-8")
@@ -100,6 +112,9 @@ class ModuleAppsCliTests(unittest.TestCase):
         responses = [json.loads(line) for line in process.stdout.splitlines()]
         self.assertEqual([response["id"] for response in responses], [1, 2])
         self.assertIn("neo.catalog", responses[1]["result"]["content"][0]["text"])
+        process = subprocess.run([sys.executable, str(CLI), "mcp"], cwd=ROOT / "samples/Stockroom",
+                                 input=json.dumps(messages[2]) + chr(10), text=True, capture_output=True, check=True)
+        self.assertIn("stock.warehouse", json.loads(process.stdout)["result"]["content"][0]["text"])
 
 
 if __name__ == "__main__":

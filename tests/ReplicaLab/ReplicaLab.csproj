@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../../platform/Diagnostics/Diagnostics.csproj" />
+    <ProjectReference Include="../../platform/ModuleHost/ModuleHost.csproj" />
+    <Content Update="application.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

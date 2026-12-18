@@ -8,6 +8,8 @@ out-v2/
 out-v3/
 data-v3/
 out-v4/
+artifacts/
+.agent-context/
 **/node_modules/
 **/__pycache__/
 *.pyc

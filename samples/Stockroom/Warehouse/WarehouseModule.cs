@@ -3,7 +3,7 @@ using Stock;
 
 namespace Warehouse;
 
-public sealed class WarehouseModule : IAppModule
+public sealed class WarehouseModule : IStatelessModule
 {
     public void Register(IModuleBuilder builder)
     {

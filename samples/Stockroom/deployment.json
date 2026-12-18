@@ -1,0 +1,14 @@
+{
+  "modules": {
+    "stock.warehouse": {
+      "replicas": 2,
+      "maxReplicas": 4,
+      "minimumReady": 1,
+      "routing": "least-loaded",
+      "maxConcurrency": 8,
+      "queueCapacity": 32,
+      "targetConcurrency": 4,
+      "operations": { "stock.lookup@1": 8 }
+    }
+  }
+}

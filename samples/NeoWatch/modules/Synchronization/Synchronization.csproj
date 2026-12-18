@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+    <ProjectReference Include="../../../../platform/SDK/SDK.csproj" />
+    <ProjectReference Include="../../contracts/Catalog/Catalog.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

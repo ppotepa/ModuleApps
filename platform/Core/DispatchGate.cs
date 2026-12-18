@@ -35,6 +35,7 @@ internal sealed class DispatchGate
         if (Interlocked.Increment(ref outstanding) > maximumOutstanding)
         {
             Interlocked.Decrement(ref outstanding);
+            Telemetry.Rejections.Add(1);
             throw new ModuleError("busy");
         }
 
@@ -59,6 +60,33 @@ internal sealed class DispatchGate
             Interlocked.Decrement(ref outstanding);
             throw;
         }
+    }
+
+    // A caller may stop waiting before a handler observes cancellation. Keep its slot
+    // until the actual task completes, including late faults and nested deliveries.
+    internal Task<T> RunAsync<T>(Func<Task<T>> start, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var id = CallScope.Current?.DispatchId ?? throw new ModuleError("invalid_route");
+        lock (leases)
+        {
+            if (!leases.TryGetValue(id, out var references)) throw new ModuleError("unavailable");
+            leases[id] = references + 1;
+        }
+        Task<T> work;
+        try { work = start(); }
+        catch { Exit(id); throw; }
+        if (work.IsCompleted)
+        {
+            Exit(id);
+            return work;
+        }
+        _ = work.ContinueWith(completed =>
+        {
+            _ = completed.Exception;
+            Exit(id);
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return work.WaitAsync(ct);
     }
 
     private void Exit(Guid id)

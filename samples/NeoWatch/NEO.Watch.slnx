@@ -1,0 +1,33 @@
+<Solution>
+  <Folder Name="/hosts/">
+    <Project Path="hosts/AppHost/AppHost.csproj" />
+  </Folder>
+  <Folder Name="/modules/">
+    <Project Path="modules/Catalog/Catalog.csproj" />
+    <Project Path="modules/Dashboard/Dashboard.csproj" />
+    <Project Path="modules/Ephemeris/Ephemeris.csproj" />
+    <Project Path="modules/NasaGateway/NasaGateway.csproj" />
+    <Project Path="modules/Synchronization/Synchronization.csproj" />
+  </Folder>
+  <Folder Name="/contracts/">
+    <Project Path="contracts/Catalog/Catalog.Contracts.csproj" />
+    <Project Path="contracts/NasaGateway/NasaGateway.Contracts.csproj" />
+    <Project Path="contracts/Observations/Observations.Contracts.csproj" />
+    <Project Path="contracts/Ephemeris/Ephemeris.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/platform/">
+    <Project Path="../../platform/AspNetCore/AspNetCore.csproj" />
+    <Project Path="../../platform/Transport.IPC/Transport.IPC.csproj" />
+    <Project Path="../../platform/Transport.InProcess/Transport.InProcess.csproj" />
+    <Project Path="../../platform/Abstractions/Abstractions.csproj" />
+    <Project Path="../../platform/Analyzers/Analyzers.csproj" />
+    <Project Path="../../platform/Core/Core.csproj" />
+    <Project Path="../../platform/Hosting/Hosting.csproj" />
+    <Project Path="../../platform/ModuleHost/ModuleHost.csproj" />
+    <Project Path="../../platform/SDK/SDK.csproj" />
+    <Project Path="../../platform/Testing/Testing.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ModuleTests/ModuleTests.csproj" />
+  </Folder>
+</Solution>

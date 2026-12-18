@@ -1,12 +1,4 @@
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
-
 namespace Modules;
-
-public interface IModuleEndpoints
-{
-    void Map(IEndpointRouteBuilder routes, IAvailability application);
-}
 
 public interface IAvailability { bool Ready { get; } }
 

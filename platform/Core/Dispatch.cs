@@ -9,6 +9,12 @@ internal static class Telemetry
 {
     internal static readonly ActivitySource Traces = new("AppModules");
     private static readonly Meter Meter = new("AppModules");
+    internal static readonly Counter<long> Failures = Meter.CreateCounter<long>("module.failures");
+    internal static readonly UpDownCounter<long> Active = Meter.CreateUpDownCounter<long>("module.active");
+    internal static readonly Counter<long> Completions = Meter.CreateCounter<long>("module.completed");
+    internal static readonly Counter<long> Retries = Meter.CreateCounter<long>("module.retries");
+    internal static readonly Counter<long> Restarts = Meter.CreateCounter<long>("module.restarts");
+    internal static readonly Counter<long> Rejections = Meter.CreateCounter<long>("module.rejections");
     internal static readonly Histogram<double> Latency = Meter.CreateHistogram<double>("module.duration", "ms");
 }
 
@@ -34,7 +40,8 @@ internal sealed class Client<Q, T>(Composition app, string source = "host") : IC
         {
             if (scope.IsRoot) dispatch = await app.Gate.EnterAsync(limit.Token).ConfigureAwait(false);
             var requestBytes = MessageCodec.Encode(request, app.Limits);
-            var envelope = EnvelopeFactory.Create(source, target.Info.Id, requestBytes, Operation);
+            var envelope = EnvelopeFactory.Create(source, target.Info.Id, requestBytes, Operation)
+                with { PartitionKey = (request as IPartitionedMessage)?.PartitionKey };
             var result = await app.Transports.Resolve(target.Address)
                 .SendAsync(target.Address, envelope, limit.Token).ConfigureAwait(false);
             if (result.ErrorCode is { } error) throw new ModuleError(error);
@@ -50,6 +57,7 @@ internal sealed class Client<Q, T>(Composition app, string source = "host") : IC
         catch (OperationCanceledException) { throw; }
         catch (ModuleError ex)
         {
+            Telemetry.Failures.Add(1, new KeyValuePair<string, object?>("operation", Operation.Key));
             trace?.SetStatus(ActivityStatusCode.Error, ex.Message);
             throw;
         }
@@ -79,7 +87,7 @@ internal sealed class Client<Q, T>(Composition app, string source = "host") : IC
                 var next = invoke;
                 invoke = token => behavior.InvokeAsync(request, next, token);
             }
-            return await invoke(ct).WaitAsync(ct).ConfigureAwait(false);
+            return await app.Gate.RunAsync(() => target.Work.Run(Operation.Key, () => invoke(ct), ct), ct).ConfigureAwait(false);
         }
         catch (ModuleError) { throw; }
         catch (OperationCanceledException) { throw; }

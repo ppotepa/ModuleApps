@@ -13,12 +13,22 @@ public sealed class ModuleAppBuilder
     private readonly List<Func<bool>> availability = [];
     private Func<string, int> errorStatus = code => code switch
     {
-        "busy" => 429, "unavailable" => 503, "timeout" => 504, "message_too_large" => 413, _ => 500
+        "missing_partition" or "missing_idempotency_key" => 400,
+        "idempotency_conflict" or "idempotency_pending" => 409,
+        "busy" => 429, "unavailable" or "circuit_open" => 503, "timeout" => 504, "message_too_large" => 413, _ => 500
     };
     private Dictionary<string, int> errorCodes = [];
     private readonly WorkerPlan? worker;
     private string? manifest;
     private bool built;
+    private readonly List<string> extensions = [];
+
+    public ModuleAppBuilder UseExtension<T>() where T : IHostExtension, new()
+    {
+        if (built) throw new InvalidOperationException("The host has already been built");
+        extensions.Add(typeof(T).AssemblyQualifiedName!);
+        return this;
+    }
 
     private readonly HashSet<string> isolated = new(StringComparer.Ordinal);
 
@@ -101,7 +111,8 @@ public sealed class ModuleAppBuilder
                     if (selection == "*") isolated.UnionWith(expected.Keys);
                     else isolated.UnionWith(selection.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                 }
-                if (isolated.Count > 0) network = new PeerNetwork(composition, isolated, worker);
+                var deployment = worker?.Deployment ?? Deployment.Load(Configuration["Deployment"], composition, isolated);
+                if (isolated.Count > 0) network = new PeerNetwork(composition, isolated, worker, deployment);
             }
             if (worker == null)
             {
@@ -113,6 +124,10 @@ public sealed class ModuleAppBuilder
                 }
             }
             worker?.Validate(composition);
+            if (worker != null)
+                foreach (var unit in composition.Local)
+                    if (worker.Deployment.Modules.TryGetValue(unit.Info.Id, out var policy))
+                        unit.Work.Configure(policy.MaxConcurrency, policy.QueueCapacity, policy.Operations);
             Transports.Apply(composition);
             composition.Build(expected);
             if (worker == null && Configuration["Export"] is string output)
@@ -121,7 +136,13 @@ public sealed class ModuleAppBuilder
                 return new ModuleApp(composition, null);
             }
 
-            return new HostRuntime(web, worker, availability.ToArray(), Modules.Entries, errorCodes, Status)
+            var plugins = worker?.Extensions ?? extensions.Distinct().ToArray();
+            foreach (var name in plugins)
+            {
+                var type = Type.GetType(name, throwOnError: true)!;
+                ((IHostExtension)Activator.CreateInstance(type)!).Configure(web.Services, composition.Node);
+            }
+            return new HostRuntime(web, worker, availability.ToArray(), Modules.Entries, errorCodes, Status, plugins)
                 .Build(composition, network);
         }
         catch

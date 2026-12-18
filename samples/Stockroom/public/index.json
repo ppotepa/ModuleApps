@@ -1,0 +1,14 @@
+[
+  {
+    "id": "stock.counter",
+    "manifest": "stock.counter/module.json",
+    "provides": []
+  },
+  {
+    "id": "stock.warehouse",
+    "manifest": "stock.warehouse/module.json",
+    "provides": [
+      "stock.lookup@1"
+    ]
+  }
+]

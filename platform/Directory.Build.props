@@ -3,8 +3,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <VersionPrefix>0.3.0</VersionPrefix>
+    <PackageId>ModuleApps.$(MSBuildProjectName)</PackageId>
+    <Authors>ModuleApps</Authors>
+    <RepositoryUrl>https://github.com/ppotepa/ModuleApps</RepositoryUrl>
+    <Description>ModuleApps $(MSBuildProjectName) for typed, isolated .NET modules.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <ExtensionsVersion>10.0.0</ExtensionsVersion>
   </PropertyGroup>
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

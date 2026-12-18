@@ -5,6 +5,9 @@ namespace Runtime;
 
 public sealed class Composition(params IAppModule[] modules) : IDisposable, IAvailability
 {
+    public Composition(MessageLimits limits, params IAppModule[] modules) : this(modules)
+        => ConfigureMessaging(limits);
+
     internal Unit[] Units { get; } = modules.Select(m => new Unit(m)).ToArray();
     internal int Node { get; set; }
     internal IEnumerable<Unit> Local => Units.Where(u => u.Node == Node);
@@ -12,12 +15,12 @@ public sealed class Composition(params IAppModule[] modules) : IDisposable, IAva
     internal MessageLimits Limits { get; set; } = new();
     internal DispatchGate Gate { get; private set; } = new(new MessageLimits());
     public ModuleTransportRegistry Transports { get; } = new();
-    internal InProcessTransport Receiver { get; private set; } = null!;
+    internal ReceiverTable Receiver { get; private set; } = null!;
 
     internal void BindLocalTransport()
     {
-        Receiver = new InProcessTransport(this);
-        Transports.Add(Receiver);
+        Receiver = new ReceiverTable(this);
+        Transports.Add(Receiver.Local);
     }
 
     public void SetEndpoint(ModuleAddress endpoint)

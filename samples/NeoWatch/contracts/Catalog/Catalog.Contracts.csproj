@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>NeoWatch.Catalog.Contracts</PackageId>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../platform/Abstractions/Abstractions.csproj" />
+    <ProjectReference Include="../Observations/Observations.Contracts.csproj" />
+  </ItemGroup>
+</Project>

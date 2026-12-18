@@ -7,7 +7,7 @@ namespace Modules.Hosting.Ipc;
 
 // Only the local implementations and the contracts they consume are needed by ModuleHost.
 internal sealed record WorkerPlan(int Node, int Parent, string Launch, string Release, int MaxDepth, MessageLimits Limits,
-    string[] Groups, WorkerModule[] Modules, Guid[] Contracts, Dictionary<string, int> ErrorCodes)
+    Deployment Deployment, string[] Groups, WorkerModule[] Modules, Guid[] Contracts, Dictionary<string, int> ErrorCodes, string[] Extensions)
 {
     internal void Validate(Composition composition)
     {

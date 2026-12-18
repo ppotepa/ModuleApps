@@ -8,7 +8,7 @@ using Runtime;
 namespace Modules.Hosting;
 
 internal sealed class HostRuntime(WebApplicationBuilder web, WorkerPlan? worker, Func<bool>[] gates,
-    IReadOnlyList<ModuleCollection.Registration> entries, Dictionary<string, int> errorCodes, Func<string, int> status)
+    IReadOnlyList<ModuleCollection.Registration> entries, Dictionary<string, int> errorCodes, Func<string, int> status, string[] extensions)
 {
     internal ModuleApp Build(Composition composition, PeerNetwork? network)
     {
@@ -21,15 +21,15 @@ internal sealed class HostRuntime(WebApplicationBuilder web, WorkerPlan? worker,
         if (network != null)
         {
             ingress = new PeerIngress(composition, network);
-            composition.Transports.Add(new PeerTransport(network));
+            composition.Transports.Add(new RoutedTransport(network, composition));
             if (network.Node == 0)
             {
-                var httpModules = composition.Units.Where(u => u.Node != 0 && u.HasEndpoints).ToArray();
+                var httpModules = composition.Units.Where(u => u.Node != 0 && u.Registers<IModuleEndpoints>()).ToArray();
                 if (httpModules.Length > 1)
                     throw new InvalidOperationException("Only one isolated HTTP module can own the fallback route");
                 remoteHttp = httpModules.SingleOrDefault();
                 supervisor = new Supervisor(network, health,
-                    new WorkerLauncher(network, composition, entries, errorCodes,
+                    new WorkerLauncher(network, composition, entries, errorCodes, extensions,
                         Path.GetFullPath(web.Configuration["WorkerDirectory"] ?? AppContext.BaseDirectory)), RestartPolicy.From(web.Configuration));
                 health.RemoteStatus = supervisor.Status;
                 web.Services.AddHostedService(_ => new LocalListener(network, ingress, health));
@@ -53,8 +53,9 @@ internal sealed class HostRuntime(WebApplicationBuilder web, WorkerPlan? worker,
                 lease = new WorkerLease(app.Lifetime, worker!.Parent);
                 ingress!.Map(app, health, lease);
             }
+            if (worker == null) Operations.Map(app, supervisor, health);
             HttpPipeline.Map(app, composition, health, status);
-            if (remoteHttp != null) HttpBridge.Map(app, network![remoteHttp.Node]);
+            if (remoteHttp != null) HttpBridge.Map(app, network!, remoteHttp);
             return new ModuleApp(composition, app, network);
         }
         catch

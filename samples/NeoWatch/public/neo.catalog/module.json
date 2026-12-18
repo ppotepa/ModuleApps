@@ -1,0 +1,33 @@
+{
+  "id": "neo.catalog",
+  "version": "1.1.0",
+  "manifestVersion": 1,
+  "required": true,
+  "execution": "singleton",
+  "handles": [
+    "neo.catalog.ensure-coverage@1",
+    "neo.catalog.get-approaches@1",
+    "neo.catalog.refresh-approaches@1"
+  ],
+  "requires": [
+    "neo.nasa.fetch-earth-approaches@1"
+  ],
+  "publishes": [
+    "neo.catalog.approaches-changed@1"
+  ],
+  "subscribes": [],
+  "checks": [
+    {
+      "id": "catalog.schema",
+      "phase": "startup"
+    },
+    {
+      "id": "catalog.storage",
+      "phase": "readiness"
+    },
+    {
+      "id": "catalog.outbox",
+      "phase": "readiness"
+    }
+  ]
+}

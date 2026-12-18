@@ -4,7 +4,8 @@ using Microsoft.Extensions.Hosting;
 namespace Runtime;
 
 internal sealed record PeerStatus(int ProcessId, bool Ready, Report[] Checks, Dictionary<string, Dictionary<string, long>> Incoming,
-    Dictionary<string, Dictionary<string, string>> Traces);
+    Dictionary<string, Dictionary<string, string>> Traces, int Active = 0, int Waiting = 0, int Peak = 0,
+    double Oldest = 0, long Completed = 0, long MemoryBytes = 0, double CpuMilliseconds = 0);
 public record Report(string Module, string CheckId, bool Passed, string Code, long DurationMs, DateTimeOffset At);
 public sealed class Health(Composition app, Func<bool>? transportReady = null) : BackgroundService
 {

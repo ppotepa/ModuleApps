@@ -21,17 +21,49 @@ class Finding:
 class Workspace:
     def __init__(self, root: Path):
         self.root = root.resolve()
+        self.config = self._config()
+        if "defaultWorkspace" in self.config:
+            self.root = self.path(self.config["defaultWorkspace"])
+            self.config = self._config()
+            if not self.config:
+                raise WorkspaceError("Missing default workspace configuration")
+        if self.config.get("schemaVersion", 1) != 1:
+            raise WorkspaceError("Unsupported moduleapps.json schemaVersion")
+        self.modules_dir = self.path(self.config.get("modules", "modules"))
+        self.manifests = self.path(self.config.get("manifests", "public"))
+        self.tests = self.path(self.config.get("tests", "tests"))
+        self.contracts = self.path(self.config.get("contracts", "contracts"))
+
+    def _config(self):
+        file = self.root / "moduleapps.json"
+        if not file.exists():
+            return {}
+        try:
+            result = json.loads(file.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError) as exc:
+            raise WorkspaceError(f"Invalid {file}: {exc}") from exc
+        if not isinstance(result, dict):
+            raise WorkspaceError("Expected a JSON object in moduleapps.json")
+        return result
+
+    def path(self, relative: str) -> Path:
+        if not isinstance(relative, str) or not relative.strip():
+            raise WorkspaceError("Expected a non-empty workspace path")
+        path = (self.root / relative).resolve()
+        if not path.is_relative_to(self.root):
+            raise WorkspaceError(f"Path outside the workspace: {relative}")
+        return path
 
     @classmethod
     def discover(cls, start: Path | None = None) -> "Workspace":
         current = (start or Path.cwd()).resolve()
         for candidate in (current, *current.parents):
-            if (candidate / "public" / "index.json").is_file() and (candidate / "NEO.Watch.slnx").is_file():
+            if (candidate / "moduleapps.json").is_file():
                 return cls(candidate)
         raise WorkspaceError("Could not find a ModuleApps workspace. Run this command from the repository.")
 
     def json(self, relative: str) -> Any:
-        path = self.root / relative
+        path = self.path(str(self.manifests / relative.removeprefix("public/")))
         try:
             return json.loads(path.read_text(encoding="utf-8-sig"))
         except FileNotFoundError as ex:
@@ -139,7 +171,7 @@ class Workspace:
         for module_id, manifest in modules.items():
             if manifest.get("id") != module_id:
                 findings.append(Finding("error", f"{module_id}: module manifest ID does not match index"))
-            dependencies_path = self.root / "public" / module_id / "dependencies.json"
+            dependencies_path = self.path(str(self.manifests / module_id / "dependencies.json"))
             try:
                 dependencies = json.loads(dependencies_path.read_text(encoding="utf-8-sig"))
             except (OSError, json.JSONDecodeError) as ex:
@@ -164,7 +196,7 @@ class Workspace:
                 if not name or not separator or not version.isdecimal() or any(c in name for c in "/\\:"):
                     findings.append(Finding("error", f"{module_id}: invalid operation key {operation}"))
                     continue
-                path = self.root / "public" / "contracts" / name / f"v{version}.json"
+                path = self.manifests / "contracts" / name / f"v{version}.json"
                 if not path.is_file():
                     findings.append(Finding("error", f"{module_id}: missing schema for {operation}"))
                     continue
@@ -226,7 +258,7 @@ class Workspace:
     def source_module_dir(self, module_id: str) -> str:
         short = module_id.rsplit(".", 1)[-1]
         normalize = lambda value: "".join(character.casefold() for character in value if character.isalnum())
-        root = self.root / "modules"
+        root = self.modules_dir
         if root.is_dir():
             matches = [path.name for path in root.iterdir() if path.is_dir() and normalize(path.name) == normalize(short)]
             if len(matches) == 1:

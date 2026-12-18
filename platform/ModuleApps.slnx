@@ -6,4 +6,8 @@
   <Project Path="ModuleHost/ModuleHost.csproj" />
   <Project Path="SDK/SDK.csproj" />
   <Project Path="Testing/Testing.csproj" />
+  <Project Path="AspNetCore/AspNetCore.csproj" />
+  <Project Path="Transport.InProcess/Transport.InProcess.csproj" />
+  <Project Path="Transport.IPC/Transport.IPC.csproj" />
+  <Project Path="Diagnostics/Diagnostics.csproj" />
 </Solution>

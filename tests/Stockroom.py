@@ -1,6 +1,8 @@
 """Second-product acceptance test and local, end-to-end loopback benchmark."""
 from pathlib import Path
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import http.client
 import json
 import os
@@ -16,10 +18,11 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('publish', type=Path)
 parser.add_argument('--samples', type=int, default=20)
+parser.add_argument('--clients', type=int, default=0)
 parser.add_argument('--report', type=Path)
 args = parser.parse_args()
 release = args.publish.resolve()
-assert args.samples > 0
+assert args.samples > 0 and 0 <= args.clients <= 128
 assert not any((release / (name + '.dll')).exists() for name in ['Dashboard', 'NasaGateway', 'Catalog', 'AppHost'])
 
 def request(client, path):
@@ -39,7 +42,7 @@ def exercise(mode, worker_dir):
         command.append('--Isolate=' + mode)
     with tempfile.TemporaryFile() as logs:
         started = time.monotonic()
-        process = subprocess.Popen(command, cwd=release, stdout=logs, stderr=logs)
+        process = subprocess.Popen(command, cwd=release, stdout=subprocess.PIPE, stderr=logs)
         try:
             while time.monotonic() - started < 25:
                 if process.poll() is not None:
@@ -74,7 +77,25 @@ def exercise(mode, worker_dir):
                 assert request(client, '/stock/A12') == expected
                 elapsed.append((time.perf_counter_ns() - before) / 1e6)
             client.close()
-            return dict(mode=mode or 'in-process', samples=args.samples,
+            load = {}
+            if args.clients:
+                barrier = Barrier(args.clients, timeout=15)
+                def batch(index):
+                    connection = http.client.HTTPConnection('127.0.0.1', port, timeout=15)
+                    try:
+                        barrier.wait()
+                        for n in range(20):
+                            sku = 'A12' if (index+n) % 2 else 'unknown'
+                            assert request(connection, '/stock/'+sku) == dict(sku=sku, units=14 if sku == 'A12' else 0)
+                    finally:
+                        connection.close()
+                with ThreadPoolExecutor(max_workers=args.clients) as pool:
+                    before = time.monotonic()
+                    list(pool.map(batch, range(args.clients)))
+                    duration = time.monotonic()-before
+                load = dict(clients=args.clients, requests=20*args.clients, requests_per_second=round(20*args.clients/duration))
+                print('PASS concurrent Stockroom', mode or 'in-process', load)
+            return dict(load=load, mode=mode or 'in-process', samples=args.samples,
                         startup_ms=round(startup * 1000), median_ms=round(statistics.median(elapsed), 3),
                         p95_ms=round(sorted(elapsed)[(len(elapsed)*95-1)//100], 3))
         except Exception:
@@ -84,14 +105,18 @@ def exercise(mode, worker_dir):
         finally:
             if process.poll() is None:
                 process.terminate()
-            process.wait(timeout=10)
+            # Workers inherit stdout. EOF confirms the worker lease detected parent exit.
+            process.communicate(timeout=15)
 
 results = [exercise('', release)]
 with tempfile.TemporaryDirectory(dir=root, prefix='.test-stock-') as name:
     isolated = Path(name)
-    for filename in ['ModuleHost.exe' if os.name == 'nt' else 'ModuleHost',
+    executable = 'ModuleHost.exe' if os.name == 'nt' else 'ModuleHost'
+    if (release / executable).exists():
+        shutil.copy2(release / executable, isolated / executable)
+    for filename in [
                      'ModuleHost.dll', 'ModuleHost.deps.json', 'ModuleHost.runtimeconfig.json',
-                     'Hosting.dll', 'Core.dll', 'Abstractions.dll', 'SDK.dll',
+                     'Hosting.dll', 'Core.dll', 'AspNetCore.dll', 'Transport.InProcess.dll', 'Transport.IPC.dll', 'Abstractions.dll', 'SDK.dll',
                      'Warehouse.dll', 'Stock.Contracts.dll']:
         shutil.copy2(release / filename, isolated / filename)
     assert not (isolated / 'Counter.dll').exists()

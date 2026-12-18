@@ -1,0 +1,20 @@
+{
+  "modules": [
+    {
+      "id": "stock.counter",
+      "version": "1.0.0",
+      "required": true
+    },
+    {
+      "id": "stock.warehouse",
+      "version": "1.0.0",
+      "required": true
+    }
+  ],
+  "contracts": [
+    {
+      "name": "Stock.Contracts",
+      "version": "1.0.0.0"
+    }
+  ]
+}

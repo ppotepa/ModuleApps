@@ -32,7 +32,7 @@ internal sealed class Publisher<E>(Composition app, string source) :
                 timeout.Token.ThrowIfCancellationRequested();
                 try
                 {
-                    await DeliverToAsync(recipient, payload, operation, timeout.Token).ConfigureAwait(false);
+                    await DeliverToAsync(recipient, payload, operation, timeout.Token, (message as IPartitionedMessage)?.PartitionKey).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
@@ -65,7 +65,7 @@ internal sealed class Publisher<E>(Composition app, string source) :
         try
         {
             if (scope.IsRoot) dispatch = await app.Gate.EnterAsync(timeout.Token).ConfigureAwait(false);
-            await DeliverToAsync(target, payload, operation, timeout.Token).ConfigureAwait(false);
+            await DeliverToAsync(target, payload, operation, timeout.Token, (message as IPartitionedMessage)?.PartitionKey).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -81,18 +81,18 @@ internal sealed class Publisher<E>(Composition app, string source) :
     }
 
     private async Task DeliverToAsync(string recipient, byte[] payload,
-        OperationAttribute operation, CancellationToken ct)
+        OperationAttribute operation, CancellationToken ct, string? partition)
     {
         if (!app.Subscribers.TryGetValue(typeof(E), out var subscribers)) throw new ModuleError("invalid_route");
         var target = subscribers.SingleOrDefault(unit => unit.Info.Id == recipient)
             ?? throw new ModuleError("invalid_route");
-        await DeliverToAsync(target, payload, operation, ct).ConfigureAwait(false);
+        await DeliverToAsync(target, payload, operation, ct, partition).ConfigureAwait(false);
     }
 
     private async Task DeliverToAsync(Unit target, byte[] payload,
-        OperationAttribute operation, CancellationToken ct)
+        OperationAttribute operation, CancellationToken ct, string? partition)
     {
-        var envelope = EnvelopeFactory.Create(source, target.Info.Id, payload, operation);
+        var envelope = EnvelopeFactory.Create(source, target.Info.Id, payload, operation) with { PartitionKey = partition };
         var reply = await app.Transports.Resolve(target.Address).SendAsync(target.Address, envelope, ct)
             .ConfigureAwait(false);
         if (reply.ErrorCode is { } error) throw new ModuleError(error);
@@ -106,7 +106,7 @@ internal sealed class Publisher<E>(Composition app, string source) :
         try
         {
             foreach (var subscriber in unit.Services.GetServices<ISubscriber<E>>())
-                await subscriber.OnAsync(message, ct).WaitAsync(ct).ConfigureAwait(false);
+                await subscriber.OnAsync(message, ct).ConfigureAwait(false);
         }
         catch (ModuleError) { throw; }
         catch (OperationCanceledException) { throw; }

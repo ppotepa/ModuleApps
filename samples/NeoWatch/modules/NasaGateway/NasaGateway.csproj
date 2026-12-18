@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../../platform/SDK/SDK.csproj" />
+    <ProjectReference Include="../../../../platform/Abstractions/Abstractions.csproj" />
+    <ProjectReference Include="../../contracts/NasaGateway/NasaGateway.Contracts.csproj" />
+
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "NeoWatch",
+  "solution": "NEO.Watch.slnx",
+  "host": "hosts/AppHost",
+  "modules": "modules",
+  "contracts": "contracts",
+  "manifests": "public",
+  "tests": "tests",
+  "testProject": "tests/ModuleTests/ModuleTests.csproj",
+  "sdkProject": "../../platform/SDK/SDK.csproj"
+}

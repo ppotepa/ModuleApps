@@ -12,7 +12,7 @@ internal static class HttpPipeline
         {
             ctx.Response.Headers["X-Correlation-ID"] = System.Diagnostics.Activity.Current?.TraceId.ToString() ?? ctx.TraceIdentifier;
             var path = ctx.Request.Path;
-            if (path == "/livez" || path == "/readyz" || path == "/startupz" || path == "/healthz" || path == "/healthz/modules" || path == "/healthz/flows")
+            if (path == "/healthz/instances" || path == "/healthz/dashboard" || path.StartsWithSegments("/_admin") || path == "/livez" || path == "/readyz" || path == "/startupz" || path == "/healthz" || path == "/healthz/modules" || path == "/healthz/flows")
             {
                 await next();
                 return;

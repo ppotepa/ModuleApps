@@ -5,12 +5,12 @@ using Runtime;
 namespace Modules.Hosting.Ipc;
 
 internal sealed class WorkerLauncher(PeerNetwork network, Composition app,
-    IReadOnlyList<ModuleCollection.Registration> entries, Dictionary<string, int> errors, string workerDirectory)
+    IReadOnlyList<ModuleCollection.Registration> entries, Dictionary<string, int> errors, string[] extensions, string workerDirectory)
 {
     private static readonly string[] SystemVariables =
     [
         "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "LOCALAPPDATA",
-        "DOTNET_ROOT", "DOTNET_ROOT_X64", "LANG", "LC_ALL", "TZ", "SSL_CERT_FILE", "SSL_CERT_DIR"
+        "DOTNET_ROOT", "DOTNET_ROOT_X64", "LANG", "LC_ALL", "TZ", "SSL_CERT_FILE", "SSL_CERT_DIR", "OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_EXPORTER_OTLP_PROTOCOL", "OTEL_SERVICE_NAME", "OTEL_METRIC_EXPORT_INTERVAL", "OTEL_BSP_SCHEDULE_DELAY"
     ];
 
     private WorkerPlan Describe(WorkerGroup group)
@@ -18,7 +18,7 @@ internal sealed class WorkerLauncher(PeerNetwork network, Composition app,
         var contracts = group.Members.SelectMany(u => u.Routes).Select(r => r.Message).ToHashSet();
         var modules = app.Units.Select((unit, index) =>
         {
-            var local = unit.Node == group.Node;
+            var local = unit.Nodes.Contains(group.Node);
             var registration = entries[index];
             var type = registration.Module.GetType();
             var routes = unit.Routes.Where(r => contracts.Contains(r.Message))
@@ -29,8 +29,8 @@ internal sealed class WorkerLauncher(PeerNetwork network, Composition app,
                 local ? registration.Arguments : [], routes);
         }).ToArray();
         return new(group.Node, Environment.ProcessId, network.Launch, network.Release, app.MaxDepth, app.Limits,
-            network.Workers.Select(w => w.Name).ToArray(), modules,
-            ManifestWriter.ContractAssemblies(group.Members).Select(a => a.ManifestModule.ModuleVersionId).ToArray(), errors);
+            network.Deployment, network.Workers.Select(w => w.Name).Distinct().ToArray(), modules,
+            ManifestWriter.ContractAssemblies(group.Members).Select(a => a.ManifestModule.ModuleVersionId).ToArray(), errors, extensions);
     }
 
     internal static void FilterEnvironment(ProcessStartInfo start, IEnumerable<string> allowed)
@@ -44,11 +44,14 @@ internal sealed class WorkerLauncher(PeerNetwork network, Composition app,
     {
         var plan = Describe(group);
         var executable = OperatingSystem.IsWindows() ? "ModuleHost.exe" : "ModuleHost";
-        var start = new ProcessStartInfo(Path.Combine(workerDirectory, executable))
+        var appHost = Path.Combine(workerDirectory, executable);
+        var portable = !File.Exists(appHost);
+        var start = new ProcessStartInfo(portable ? "dotnet" : appHost)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true
         };
-        FilterEnvironment(start, entries.Where((_, i) => app.Units[i].Node == group.Node).SelectMany(r => r.Environment));
+        if (portable) start.ArgumentList.Add(Path.Combine(workerDirectory, "ModuleHost.dll"));
+        FilterEnvironment(start, entries.Where((_, i) => app.Units[i].Nodes.Contains(group.Node)).SelectMany(r => r.Environment));
         var child = Process.Start(start) ?? throw new InvalidOperationException("Worker launch failed");
         try
         {

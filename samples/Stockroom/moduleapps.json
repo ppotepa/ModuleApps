@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "Stockroom",
+  "solution": "Stockroom.slnx",
+  "host": "Stockroom",
+  "modules": ".",
+  "contracts": "Stock.Contracts",
+  "manifests": "public",
+  "tests": "tests",
+  "testProject": "tests/Stockroom.Tests.csproj",
+  "sdkProject": "../../platform/SDK/SDK.csproj"
+}

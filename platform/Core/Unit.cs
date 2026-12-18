@@ -17,8 +17,11 @@ internal sealed class Unit
         if (CallScope.Current is { } call) LastTrace[key] = call.TraceId;
     }
 
+    internal readonly WorkTracker Work = new();
+    internal bool Stateless { get; }
+    internal int[] Nodes { get; set; } = [0];
     internal int Node { get; set; }
-    internal bool HasEndpoints => registrations.Any(d => d.ServiceType == typeof(IModuleEndpoints));
+    internal bool Registers<T>() => registrations.Any(d => d.ServiceType == typeof(T));
     public ModuleIdentity Info { get; }
     internal ModuleAddress Address { get; set; }
     public Binding[] Routes { get; }
@@ -28,6 +31,7 @@ internal sealed class Unit
 
     public Unit(IAppModule module)
     {
+        Stateless = module is IStatelessModule;
         var builder = new ModuleBuilder();
         module.Register(builder);
         Info = builder.Identity ?? throw new InvalidOperationException($"Missing identity for {module.GetType().Name}");

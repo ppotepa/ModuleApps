@@ -19,7 +19,7 @@ IClient / IPublisher
 
 ## The transport boundary
 
-`ModuleAddress` identifies a target module, a transport scheme, and an endpoint understood by that transport. `TransportEnvelope` carries a message ID and a dispatch ID shared by nested calls, source and target module IDs, operation key, correlation ID, deadline, call depth/path, and serialized payload. A transport returns either response bytes or a stable error code in `TransportReply`.
+`ModuleAddress` identifies a target module, a transport scheme, and an endpoint understood by that transport. `TransportEnvelope` carries a message ID and a dispatch ID shared by nested calls, source and target module IDs, operation key, correlation ID, deadline, call depth/path, optional partition key and serialized payload. See [replica routing and delivery](operations.md#delivery-and-failure) for retry, affinity and broadcast semantics. A transport returns either response bytes or a stable error code in `TransportReply`.
 
 ```csharp
 public interface IModuleTransport
@@ -52,6 +52,10 @@ Custom registrations apply to calls originating in the product host. Worker laun
 
 Custom adapters should preserve the contract at the boundary: enforce the supplied cancellation token and envelope deadline, return a `TransportReply.ErrorCode` or throw `ModuleError` with a stable code when delivery fails, avoid reporting success before the destination accepted the message, and reject payloads that exceed the configured limits. They should not retry a request unless its operation contract permits duplicate execution.
 
+## Assembly boundaries
+
+[Transport.InProcess](../platform/Transport.InProcess/) delivers serialized payloads through registered delegates. [Transport.IPC](../platform/Transport.IPC/) owns the HTTP/2 client, pipe and Unix socket connections, and request serialization. Hosting owns the Kestrel listener and admission policy. Core owns the typed receiver table. Only the HTTP endpoint contract and web hosting layer require ASP.NET Core.
+
 ## Shared execution rules
 
 | Rule | Behavior |
@@ -79,10 +83,12 @@ builder.Messaging
 
 An event can also be delivered to one declared subscriber through `IRecipientPublisher<E>`. Its `Recipients` list is derived from the composition's subscriber registrations and `PublishToAsync` uses the same addressed transport path as ordinary messages. This lets a durable outbox checkpoint each recipient independently.
 
+A timeout ends the caller's wait. An unfinished handler or subscriber keeps its dispatch slot until its task completes. An operation that ignores cancellation indefinitely can exhaust capacity. Use cooperative cancellation and isolate modules that require process-level recovery. Fire-and-forget work spawned independently by handlers is outside this accounting.
+
 ## Error codes
 
 The framework uses `ModuleError` with the same code in local and process dispatch. Common codes are `invalid_route`, `transport_unavailable`, `unavailable`, `busy`, `timeout`, `max_depth`, `recursive_call`, `message_too_large`, `invalid_payload`, `delivery_failed`, and `internal_error`. Applications can map these codes to their HTTP status policy through `UseErrorStatus`.
 
 ## Conformance coverage
 
-`tests/ModuleTests` checks copied in-process payloads, size rejection, a custom transport routed to a same-process module, and bounded queue rejection. `tests/Stockroom.py` runs the same product in-process, with one isolated worker, and with every module isolated; `tests/Delivery.py` checks the call-depth budget and a round trip back to the host with one active slot and zero queue capacity.
+`tests/Runtime` checks copied in-process payloads, size rejection, a custom transport routed to a same-process module, and bounded queue rejection. `tests/Stockroom.py` runs the same product in-process, with one isolated worker, and with every module isolated; `samples/NeoWatch/tests/Delivery.py` checks the call-depth budget and a round trip back to the host with one active slot and zero queue capacity.
