@@ -1,0 +1,11 @@
+using Modules;
+
+namespace {{MODULE_NAME}};
+
+public sealed class {{MODULE_NAME}}Module : IAppModule
+{
+    public void Register(IModuleBuilder builder)
+    {
+        builder.WithIdentity("{{MODULE_ID}}", "1.0.0");
+    }
+}

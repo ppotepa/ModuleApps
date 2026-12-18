@@ -9,4 +9,4 @@ Use only these public operations. See ../contracts for JSON examples, schemas an
 - requires [neo.nasa.orbit@2](../contracts/neo.nasa.orbit/v2.json) Heliocentric J2000 ecliptic XYZ. Uniform samples from epochUtc minus halfMinutes to epochUtc plus halfMinutes.
 - requires [neo.nasa.orbit@1](../contracts/neo.nasa.orbit/v1.json) JPL heliocentric ecliptic J2000 states [km, km/s] around encounter UTC. Uniform samples from -HalfMinutes to +HalfMinutes.
 - requires [neo.catalog.refresh-approaches@1](../contracts/neo.catalog.refresh-approaches/v1.json) Replace complete UTC days from NASA, 1–7 inclusive. Do not retry on unknown outcome.
-- subscribes [neo.catalog.approaches-changed@1](../contracts/neo.catalog.approaches-changed/v1.json) After commit, reload affected days. Notifications are transient.
+- subscribes [neo.catalog.approaches-changed@1](../contracts/neo.catalog.approaches-changed/v1.json) After commit, reload affected days. Delivery can repeat. Deduplicate by revision.

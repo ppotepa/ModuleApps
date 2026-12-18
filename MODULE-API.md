@@ -4,7 +4,7 @@ Open the [public index](public/index.json), then read the module's `CONTEXT.md` 
 
 ## A complete subscriber
 
-This module listens for a committed catalog change and asks Catalog for the affected days. It can compile using only SDK and Contracts as project references.
+This module listens for a committed catalog change and asks Catalog for the affected days. It can compile using only SDK and Catalog.Contracts as project references.
 
 ```csharp
 using Modules;
@@ -37,7 +37,7 @@ internal sealed class UpdateWatchlist(IClient<GetApproaches,ApproachesResult> ca
 
 1. Copy the [template](templates/AppModule/) to `modules/Watchlist`. Remove the `.template` suffixes and name the project `Watchlist.csproj`.
 2. Add the project to the solution and as a project reference in [AppHost](hosts/AppHost/AppHost.csproj).
-3. Import `Watchlist` in [Program.cs](hosts/AppHost/Program.cs) and chain `.Add<WatchlistModule>()` onto `builder.Modules`. For modules that need settings, use `.Add(new MyModule(settings))`.
+3. Import `Watchlist` in [Program.cs](hosts/AppHost/Program.cs) and chain `.Add<WatchlistModule>()` onto `builder.Modules`. For modules that need settings, use `.AddConfigured<MyModule>(settings)` with a JSON-serializable constructor argument. Pass secret names with `.WithSecret("EXAMPLE_API_KEY")`. A prebuilt instance passed to `.Add(instance)` is restricted to the host process.
 4. Add `"neo.watchlist": "1.0.0"` to [application.json](hosts/AppHost/application.json). Run the [verification suite](README.md#tests) and review the generated files under `public/` before committing.
 
 ## Registration rules
@@ -61,9 +61,11 @@ Keep one module per project. Declare `Require` and `Publish` directly in `Regist
 
 ## Dispatch and compatibility
 
-Core checks readiness, applies the timeout from `OperationAttribute`, runs local `IValidator<Q>` and `IPipelineBehavior<Q,T>` implementations, then calls the handler. Both the activity source and meter use `AppModules`. Pass cancellation tokens through to I/O. A timed-out write may already have committed. Events are transient, so readers must be able to reload state.
+Core checks readiness, applies the timeout from `OperationAttribute`, runs local `IValidator<Q>` and `IPipelineBehavior<Q,T>` implementations, then calls the handler. Both the activity source and meter use `AppModules`. Pass cancellation tokens through to I/O. A timed-out write may already have committed. A failed subscriber causes publication to fail. For durable notifications, persist an outbox entry in the same transaction as the state change and record each subscriber’s acknowledgement independently. [Catalog](docs/outbox.md) uses `IRecipientPublisher<E>` for targeted delivery. Consumers must tolerate duplicates.
 
-Module versions and message versions evolve independently. AppHost checks operation kinds and schemas against [released.json](platform/Contracts/released.json). Add a new operation version for a breaking change and preserve released entries. Review units and semantics even when the JSON shape is unchanged.
+Call `.Optional()` or `.Required()` immediately after adding an app to the host. Readiness is evaluated for the required set. Keep synchronous dependencies acyclic across modules. The AppHost build rejects cycles with `MOD004`. Use the [observed flows](http://127.0.0.1:5081/healthz/flows) to investigate unexpected traffic.
+
+Module versions and message versions evolve independently. AppHost checks operation kinds and schemas against [released.json](contracts/released.json). Add a new operation version for a breaking change and preserve released entries. Review units and semantics even when the JSON shape is unchanged.
 
 For example, Dashboard uses `track@2` and `orbit@2` through `/api/encounter` and `/api/trajectory`. The legacy endpoints remain available through adapters.
 

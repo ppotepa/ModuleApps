@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="Abstractions/Abstractions.csproj" />
+  <Project Path="Analyzers/Analyzers.csproj" />
+  <Project Path="Core/Core.csproj" />
+  <Project Path="Hosting/Hosting.csproj" />
+  <Project Path="ModuleHost/ModuleHost.csproj" />
+  <Project Path="SDK/SDK.csproj" />
+  <Project Path="Testing/Testing.csproj" />
+</Solution>

@@ -10,7 +10,8 @@
     <ProjectReference Include="../../platform/SDK/SDK.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.8" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
-    <ProjectReference Include="../../platform/Contracts/Contracts.csproj" />
+    <ProjectReference Include="../../contracts/Catalog/Catalog.Contracts.csproj" />
+    <ProjectReference Include="../../contracts/NasaGateway/NasaGateway.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

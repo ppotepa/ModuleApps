@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510" role="img" aria-labelledby="title desc">
+<title id="title">Direct IPC between three NEO Watch modules</title>
+<desc id="desc">The host supervises the three workers. Dashboard calls Catalog, Catalog calls NasaGateway and Catalog sends notifications directly to Dashboard.</desc>
+<rect width="1200" height="510" rx="18" fill="#091520"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="34" y="53" fill="#f2f7ff" font-size="32" font-weight="700" text-anchor="start">Direct IPC</text>
+<text x="228" y="53" fill="#bed0e1" font-size="26" font-weight="400" text-anchor="start">Three isolated apps</text>
+<text x="1166" y="51" fill="#8cc6ff" font-size="17" font-weight="700" text-anchor="end">NEO WATCH   /   LOCAL MACHINE</text>
+<rect x="34" y="84" width="1132" height="92" rx="14" fill="#14293b" stroke="#315675"/>
+<text x="65" y="125" fill="#8cc6ff" font-size="24" font-weight="700" text-anchor="start">AppHost</text>
+<text x="65" y="153" fill="#bed0e1" font-size="18" font-weight="400" text-anchor="start">Browser entry point</text>
+<text x="1134" y="123" fill="#f2f7ff" font-size="23" font-weight="650" text-anchor="end">Supervision and readiness</text>
+<text x="1134" y="152" fill="#bed0e1" font-size="18" font-weight="400" text-anchor="end">Launch workers   ·   Check health   ·   Restart failed processes</text>
+<path d="M169 176V250" fill="none" stroke="#8cc6ff" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<rect x="34" y="250" width="270" height="132" rx="14" fill="#123237" stroke="#34736d"/>
+<text x="169" y="285" fill="#60e3c3" font-size="16" font-weight="700" text-anchor="middle">ModuleHost</text>
+<text x="169" y="325" fill="#f2f7ff" font-size="25" font-weight="700" text-anchor="middle">Dashboard</text>
+<text x="169" y="357" fill="#bed0e1" font-size="19" font-weight="500" text-anchor="middle">Browser UI and SSE</text>
+<path d="M600 176V250" fill="none" stroke="#8cc6ff" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<rect x="465" y="250" width="270" height="132" rx="14" fill="#123237" stroke="#34736d"/>
+<text x="600" y="285" fill="#60e3c3" font-size="16" font-weight="700" text-anchor="middle">ModuleHost</text>
+<text x="600" y="325" fill="#f2f7ff" font-size="25" font-weight="700" text-anchor="middle">Catalog</text>
+<text x="600" y="357" fill="#bed0e1" font-size="19" font-weight="500" text-anchor="middle">Imports and SQLite</text>
+<path d="M1031 176V250" fill="none" stroke="#8cc6ff" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<rect x="896" y="250" width="270" height="132" rx="14" fill="#123237" stroke="#34736d"/>
+<text x="1031" y="285" fill="#60e3c3" font-size="16" font-weight="700" text-anchor="middle">ModuleHost</text>
+<text x="1031" y="325" fill="#f2f7ff" font-size="25" font-weight="700" text-anchor="middle">NasaGateway</text>
+<text x="1031" y="357" fill="#bed0e1" font-size="19" font-weight="500" text-anchor="middle">NASA NeoWs client</text>
+<path d="M304 303h158m-9 -8l9 8 -9 8" fill="none" stroke="#60e3c3" stroke-width="2.6" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M735 303h158m-9 -8l9 8 -9 8" fill="none" stroke="#60e3c3" stroke-width="2.6" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="384" y="288" fill="#60e3c3" font-size="18" font-weight="600" text-anchor="middle">Refresh</text>
+<text x="816" y="288" fill="#60e3c3" font-size="18" font-weight="600" text-anchor="middle">Fetch</text>
+<path d="M600 382V428H169V385l-8 9m8 -9l8 9" fill="none" stroke="#ffc177" stroke-width="2.6" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="383" y="460" fill="#ffc177" font-size="20" font-weight="600" text-anchor="middle">ApproachesChanged</text>
+<text x="1164" y="427" fill="#bed0e1" font-size="21" font-weight="600" text-anchor="end">HTTP/2 over local IPC</text>
+<text x="1164" y="457" fill="#bed0e1" font-size="18" font-weight="400" text-anchor="end">Named pipes or Unix domain sockets</text>
+</g></svg>

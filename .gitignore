@@ -9,6 +9,8 @@ out-v3/
 data-v3/
 out-v4/
 **/node_modules/
+**/__pycache__/
+*.pyc
 *.zip
 out-en/
 publish/

@@ -82,11 +82,11 @@
 <path d="M428 615V533" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
 <text x="442" y="579" font-size="16" fill="#60E3C3" font-weight="600" text-anchor="start" >Ensure coverage</text>
 <rect x="649" y="596" width="291" height="143" rx="12" fill="#102637" stroke="#5881A0" stroke-dasharray="6 5"/>
-<path d="M812 596V534" stroke="#83BEFF" stroke-width="2.4" fill="none" stroke-dasharray="6 6" />
-<text x="669" y="627" font-size="15" fill="#83BEFF" font-weight="700" text-anchor="start" letter-spacing="1.5">OPTIONAL IPC</text>
-<text x="669" y="660" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >Move NasaGateway to a</text>
-<text x="669" y="684" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >supervised worker using</text>
-<text x="669" y="708" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >local named pipes.</text>
+
+<text x="669" y="627" font-size="15" fill="#83BEFF" font-weight="700" text-anchor="start" letter-spacing="1.5">DIRECT IPC</text>
+<text x="669" y="660" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >Any module can run in</text>
+<text x="669" y="684" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >its own worker. Peers</text>
+<text x="669" y="708" font-size="17" fill="#F1F7FC" font-weight="400" text-anchor="start" >call each other directly.</text>
 <text x="31" y="633" font-size="15" fill="#83BEFF" font-weight="700" text-anchor="start" letter-spacing="1.5">MESSAGE FLOW</text>
 <path d="M32 669H66" stroke="#60E3C3" stroke-width="2.4" fill="none" marker-end="url(#a60E3C3)"/>
 <text x="80" y="675" font-size="17" fill="#AEC1D2" font-weight="400" text-anchor="start" >Request</text>

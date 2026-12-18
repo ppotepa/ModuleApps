@@ -6,7 +6,21 @@ namespace Runtime;
 
 internal sealed class Unit
 {
+    internal bool Required { get; set; } = true;
+    internal volatile bool Available = true;
+    internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> Traffic = new();
+    internal readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> LastTrace = new();
+    internal void Record(string source, string operation)
+    {
+        var key = source + "/" + operation;
+        Traffic.AddOrUpdate(key, 1, (_, n) => n + 1);
+        if (CallScope.Current is { } call) LastTrace[key] = call.TraceId;
+    }
+
+    internal int Node { get; set; }
+    internal bool HasEndpoints => registrations.Any(d => d.ServiceType == typeof(IModuleEndpoints));
     public ModuleIdentity Info { get; }
+    internal ModuleAddress Address { get; set; }
     public Binding[] Routes { get; }
     public Probe[] Checks { get; }
     private readonly IServiceCollection registrations;
@@ -17,6 +31,7 @@ internal sealed class Unit
         var builder = new ModuleBuilder();
         module.Register(builder);
         Info = builder.Identity ?? throw new InvalidOperationException($"Missing identity for {module.GetType().Name}");
+        Address = new ModuleAddress(Info.Id, "inproc", Info.Id);
         Routes = builder.Routes.ToArray();
         Checks = builder.Checks.ToArray();
         registrations = builder.Services;
@@ -27,55 +42,11 @@ internal sealed class Unit
     }
 
     public void Build(Composition app, Action<IServiceCollection>? overrides = null)
-    {
-        IServiceCollection services = new ServiceCollection();
-        foreach (var registration in registrations) services.Add(registration);
-        if (services.Any(s => s.ServiceType.IsGenericType &&
-            new[] { typeof(IClient<,>), typeof(IPublisher<>), typeof(IHandler<,>), typeof(ISubscriber<>) }.Contains(s.ServiceType.GetGenericTypeDefinition())))
-            throw new InvalidOperationException($"Module {Info.Id}: declare messages through builder.Messages");
-        services.AddSingleton<IAvailability>(app);
-        services.AddSingleton(TimeProvider.System);
-        services.AddLogging();
-        foreach (var route in Routes)
-        {
-            Type msg = route.Message;
-            if (route.Kind is "handles" or "requires")
-            {
-                Type[] args = [msg, Reply(msg)!];
-                if (route.Kind == "handles")
-                    services.AddSingleton(typeof(IHandler<,>).MakeGenericType(args), route.Implementation!);
-                else
-                    services.AddSingleton(typeof(IClient<,>).MakeGenericType(args),
-                        _ => Activator.CreateInstance(typeof(Client<,>).MakeGenericType(args), app)!);
-            }
-            else if (route.Kind == "publishes")
-                services.AddSingleton(typeof(IPublisher<>).MakeGenericType(msg), _ => Activator.CreateInstance(typeof(Publisher<>).MakeGenericType(msg), app)!);
-            else services.AddSingleton(typeof(ISubscriber<>).MakeGenericType(msg), route.Implementation!);
-        }
-        foreach (var check in Checks) services.AddSingleton(check.Type);
-        overrides?.Invoke(services);
-        Services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-    }
+        => Services = ModuleServices.Build(this, app, registrations, overrides);
 
     public static Type? Reply(Type msg) => msg.GetInterfaces()
         .SingleOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>))?.GenericTypeArguments[0];
 
     public static OperationAttribute Op(Type msg) => msg.GetCustomAttribute<OperationAttribute>()
         ?? throw new InvalidOperationException($"Missing operation: {msg.Name}");
-
-    public object Manifest()
-    {
-        string[] Keys(string kind) => Routes.Where(r => r.Kind == kind).Select(r => Op(r.Message).Key).Order().ToArray();
-        return new
-        {
-            id = Info.Id,
-            version = Info.Version,
-            manifestVersion = 1,
-            handles = Keys("handles"),
-            requires = Keys("requires"),
-            publishes = Keys("publishes"),
-            subscribes = Keys("subscribes"),
-            checks = Checks.Select(c => new { id = c.Id, phase = c.Startup ? "startup" : "readiness" })
-        };
-    }
 }

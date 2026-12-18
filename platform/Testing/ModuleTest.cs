@@ -12,6 +12,7 @@ public sealed class ModuleTest(IAppModule module) : IDisposable
     private readonly ConcurrentQueue<IMessage> messages = new();
     private Unit Unit => app.Units.Single();
     public IEnumerable<T> Recorded<T>() where T : IMessage => messages.OfType<T>();
+    public T Resolve<T>() where T : notnull => Unit.Services.GetRequiredService<T>();
     public ModuleTest WithClock(TimeProvider clock)
     {
         setup.Add(s => s.AddSingleton(clock));
@@ -25,10 +26,19 @@ public sealed class ModuleTest(IAppModule module) : IDisposable
     public ModuleTest Observe<E>() where E : IEvent
     {
         setup.Add(s => s.AddSingleton<IPublisher<E>>(new Recorder<E>(messages)));
+        setup.Add(s => s.AddSingleton<IRecipientPublisher<E>>(
+            new RecipientRecorder<E>(messages, ["test-subscriber"])));
+        return this;
+    }
+    public ModuleTest MockRecipients<E>(IReadOnlyList<string> recipients,
+        Func<string, E, CancellationToken, Task> deliver) where E : IEvent
+    {
+        setup.Add(s => s.AddSingleton<IRecipientPublisher<E>>(new FakeRecipientPublisher<E>(recipients, deliver)));
         return this;
     }
     public async Task StartAsync()
     {
+        app.BindLocalTransport();
         Unit.Build(app, s => setup.ForEach(f => f(s)));
         foreach (var p in Unit.Checks.OrderByDescending(c => c.Startup))
         {
@@ -58,5 +68,25 @@ public sealed class ModuleTest(IAppModule module) : IDisposable
             log.Enqueue(message);
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class RecipientRecorder<E>(ConcurrentQueue<IMessage> log, IReadOnlyList<string> recipients)
+        : IRecipientPublisher<E> where E : IEvent
+    {
+        public IReadOnlyList<string> Recipients { get; } = recipients;
+        public Task PublishToAsync(string recipient, E message, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            log.Enqueue(message);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeRecipientPublisher<E>(IReadOnlyList<string> recipients,
+        Func<string, E, CancellationToken, Task> deliver) : IRecipientPublisher<E> where E : IEvent
+    {
+        public IReadOnlyList<string> Recipients { get; } = recipients;
+        public Task PublishToAsync(string recipient, E message, CancellationToken ct)
+            => deliver(recipient, message, ct);
     }
 }

@@ -2,6 +2,7 @@
   "id": "neo.ephemeris",
   "version": "1.0.0",
   "manifestVersion": 1,
+  "required": false,
   "handles": [
     "neo.nasa.orbit@1",
     "neo.nasa.orbit@2",

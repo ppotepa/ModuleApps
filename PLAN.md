@@ -1,6 +1,6 @@
 # NEO Watch — plan mikroaplikacji .NET
 
-[README.md](README.md) i [MODULE-API.md](MODULE-API.md) opisują wdrożone wydanie v4. Plan poniżej zachowuje wstępne nazwy i założenia.
+[README.md](README.md) i [MODULE-API.md](MODULE-API.md) opisują bieżącą implementację. Plan poniżej zachowuje wstępne nazwy i założenia.
 
 **Moduł jest jednostką zmiany, a cała aplikacja jednostką wydania i gotowości.** Zwykła zmiana implementacji wymaga tylko kodu jednego modułu, jego testów i publicznych kontraktów bezpośrednich zależności. Wspólny start, diagnostykę i wycofanie wersji opisuje [protokół uruchamiania](STARTUP.md).
 
@@ -10,12 +10,12 @@ Użytkownik wybiera tydzień, ogląda zbliżenia planetoid do Ziemi i sprawdza s
 
 [Specyfikacja publicznego API modułów](MODULE-API.md) opisuje generyki, manifesty i minimalny kontekst dla LLM. Poniższe nazwy RequestAsync i PublishAsync opisują mechanikę Core. Kod modułów korzysta z typowanych interfejsów ograniczonych do operacji zadeklarowanych w manifeście.
 
-Jedna solucja NEO.Watch.sln składa aplikację z osobnych projektów .csproj. Każdy katalog poniżej platform/ i modules/ jest kandydatem na osobne repozytorium. Na początku wystarczą zwykłe katalogi. Po wydzieleniu repozytoriów główny projekt przypina ich commity jako równorzędne submoduły Git. Wspólne zależności występują tylko raz.
+Jedna solucja NEO.Watch.slnx składa aplikację z osobnych projektów .csproj. Każdy katalog poniżej platform/ i modules/ jest kandydatem na osobne repozytorium. Na początku wystarczą zwykłe katalogi. Po wydzieleniu repozytoriów główny projekt przypina ich commity jako równorzędne submoduły Git. Wspólne zależności występują tylko raz.
 
 | Projekt | Odpowiedzialność | Referencje wewnętrzne |
 |---|---|---|
 | platform/Abstractions | IAppModule, IMessageBus, IRequest<TReply>, IEvent, interfejsy handlerów | brak |
-| platform/Contracts | Wersjonowane komunikaty i DTO NEO | Abstractions |
+| contracts/* | Osobne kontrakty Catalog, NasaGateway i Ephemeris oraz wspólne DTO Observations | Abstractions |
 | platform/Core | Uruchamianie i zatrzymywanie modułów, rejestr handlerów, transport w pamięci, diagnostyka | Abstractions |
 | modules/NasaGateway | HTTPS, klucz API, mapowanie odpowiedzi NASA na DTO | Abstractions, Contracts |
 | modules/Catalog | Synchronizacja, lokalna baza SQLite, odczyt przelotów | Abstractions, Contracts |
@@ -43,9 +43,10 @@ RequestAsync służy do poleceń i zapytań z odpowiedzią. Dla każdego typu is
 ## Transport i awarie
 
 - MVP uruchamia wszystkie moduły w AppHost. Core wywołuje asynchroniczne handlery w pamięci. Przekazujemy niemutowalne DTO. Nie blokujemy kolejki na czas oczekiwania na zagnieżdżone zapytanie.
-- W drugim etapie przenosimy NasaGateway do ModuleHost.exe. Oba hosty łączą się z Broker.exe przez dwukierunkowe Named Pipes na Windows. Handler i kontrakt pozostają te same. Broker zna trasy i subskrypcje, a treść wiadomości pozostawia modułom.
-- Przy połączeniu host zgłasza obsługiwane typy i wersje. Ramka zawiera długość i JSON z type, version, messageId, correlationId, replyToMessageId, deadlineUtc i payload. Odpowiedź wskazuje konkretne żądanie, a correlationId łączy cały przebieg od kliknięcia do NASA. Ustalamy limit ramki i długości kolejek.
-- Brak odbiorcy, nieobsługiwana wersja, przeciążenie i timeout dają jawne błędy. Po rozłączeniu host ponawia rejestrację. Utrata Gateway blokuje nowe operacje całej aplikacji. Przy sprawnym Gateway i awarii zewnętrznego API NASA można czytać ostatni zapis. Zdarzenia mogą zginąć po restarcie, dlatego Dashboard odtwarza widok z Catalog. Klucz NASA pozostaje w konfiguracji Gateway.
+- Opcja `--Isolate` przypisuje moduły do procesów. Przecinek rozdziela procesy, a plus grupuje moduły. Każdy proces zna trasy wynikające z rejestracji. Komunikacja używa HTTP/2 przez lokalne potoki lub gniazda Unix.
+- Host nadzoruje procesy. Catalog, NasaGateway i Dashboard są wymagane. Synchronization i Ephemeris są opcjonalne. Wspólny proces oznacza wspólne ryzyko awarii.
+- Zagnieżdżone żądania dziedziczą identyfikator śledzenia i termin wykonania. Budowanie AppHost odrzuca cykle między modułami. Panel `/healthz/flows` pokazuje liczniki rzeczywistych wywołań.
+- Catalog zapisuje zdarzenie w tej samej transakcji co dane i ponawia dostarczenie po awarii. Dashboard rozpoznaje powtórzenia po numerze rewizji. Przeglądarka po utracie SSE ponownie odczytuje katalog.
 
 ## Frontend
 
@@ -57,5 +58,5 @@ Główny widok to wykres punktowy. Oś X pokazuje czas zbliżenia UTC, oś Y min
    Testy startu i utraty gotowości z [STARTUP.md](STARTUP.md) obowiązują już w pierwszym etapie.
 2. **Widok i katalog** — użytkownik odświeża tydzień, wybiera punkt i po restarcie widzi te same dane. Test obejmuje dwa przeloty jednego obiektu, pusty tydzień i ponowny import.
 3. **NASA** — podmieniamy źródło na NeoWs. Testujemy mapowanie zapisanej odpowiedzi, limit HTTP 429 i niedostępność sieci. Dwie otwarte karty widzą aktualizację po jednym imporcie.
-4. **IPC** — uruchamiamy ten sam zestaw testów kontraktów w pamięci i przez broker. Zatrzymanie procesu Gateway podczas importu kończy żądanie błędem w wyznaczonym czasie. Po restarcie kolejne odświeżenie działa.
+4. **IPC** — uruchamiamy ten sam zestaw testów kontraktów w pamięci i przez bezpośrednie IPC. Zatrzymanie procesu Gateway podczas importu kończy żądanie błędem w wyznaczonym czasie. Po restarcie kolejne odświeżenie działa.
 5. **Rozszerzenie** — moduł Watchlist subskrybuje ApproachesChanged i odpytuje Catalog o obserwowane obiekty. Dodanie go wymaga zmiany kompozycji hosta bez zmian w Gateway ani Catalog.

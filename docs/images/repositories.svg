@@ -34,7 +34,7 @@
 <rect x="428" y="348" width="354" height="72" rx="9" fill="#18314a" stroke="#365878"/>
 <text x="69" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">SDK</text>
 <text x="69" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Handlers and pipelines</text>
-<text x="445" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">Contracts</text>
+<text x="445" y="377" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">Per-module contracts</text>
 <text x="445" y="404" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#bed0e1">Versioned messages and DTOs</text>
 <rect x="52" y="432" width="730" height="64" rx="9" fill="#152c41" stroke="#365878"/>
 <text x="69" y="472" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f7ff">Abstractions</text>

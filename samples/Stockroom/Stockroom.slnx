@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Counter/Counter.csproj" />
+  <Project Path="Stock.Contracts/Stock.Contracts.csproj" />
+  <Project Path="Stockroom/Stockroom.csproj" />
+  <Project Path="Warehouse/Warehouse.csproj" />
+</Solution>

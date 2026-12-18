@@ -11,7 +11,12 @@ internal sealed class Changes(Signal signal) : ISubscriber<ApproachesChanged>
 {
     public Task OnAsync(ApproachesChanged message, CancellationToken ct)
     {
-        Interlocked.Increment(ref signal.Version);
+        long previous;
+        do
+        {
+            previous = Interlocked.Read(ref signal.Version);
+            if (message.Revision <= previous) return Task.CompletedTask;
+        } while (Interlocked.CompareExchange(ref signal.Version, message.Revision, previous) != previous);
         return Task.CompletedTask;
     }
 }

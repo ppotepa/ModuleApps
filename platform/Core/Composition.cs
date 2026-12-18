@@ -6,13 +6,42 @@ namespace Runtime;
 public sealed class Composition(params IAppModule[] modules) : IDisposable, IAvailability
 {
     internal Unit[] Units { get; } = modules.Select(m => new Unit(m)).ToArray();
+    internal int Node { get; set; }
+    internal IEnumerable<Unit> Local => Units.Where(u => u.Node == Node);
+    internal int MaxDepth { get; set; } = 16;
+    internal MessageLimits Limits { get; set; } = new();
+    internal DispatchGate Gate { get; private set; } = new(new MessageLimits());
+    public ModuleTransportRegistry Transports { get; } = new();
+    internal InProcessTransport Receiver { get; private set; } = null!;
+
+    internal void BindLocalTransport()
+    {
+        Receiver = new InProcessTransport(this);
+        Transports.Add(Receiver);
+    }
+
+    public void SetEndpoint(ModuleAddress endpoint)
+    {
+        ArgumentNullException.ThrowIfNull(endpoint);
+        var target = Units.SingleOrDefault(u => u.Info.Id == endpoint.ModuleId)
+            ?? throw new InvalidOperationException($"Unknown module endpoint '{endpoint.ModuleId}'");
+        ArgumentException.ThrowIfNullOrWhiteSpace(endpoint.Scheme);
+        ArgumentException.ThrowIfNullOrWhiteSpace(endpoint.Endpoint);
+        target.Address = endpoint;
+    }
+    internal void ConfigureMessaging(MessageLimits limits)
+    {
+        limits.Validate();
+        Limits = limits;
+        Gate = new DispatchGate(limits);
+    }
     public Func<bool> Ready { get; set; } = () => false;
 
     bool IAvailability.Ready => Ready();
     internal Dictionary<Type, Unit> Handlers { get; } = new();
     internal Dictionary<Type, Unit[]> Subscribers { get; } = new();
     public IEnumerable<T> Extensions<T>() where T : class =>
-        Units.SelectMany(u => u.Services.GetServices<T>());
+        Local.SelectMany(u => u.Services.GetServices<T>());
 
     public void Build(Dictionary<string, string> expected)
     {
@@ -28,10 +57,10 @@ public sealed class Composition(params IAppModule[] modules) : IDisposable, IAva
                 throw new InvalidOperationException($"Invalid provider: {group.Key}");
         }
         foreach (var unit in Units)
-        {
             foreach (var r in unit.Routes.Where(r => r.Kind == "handles")) Handlers.Add(r.Message, unit);
-            unit.Build(this);
-        }
+        RequestGraph.Validate(this);
+        BindLocalTransport();
+        foreach (var unit in Local) unit.Build(this);
         foreach (var message in routes.Where(r => r.Kind == "publishes").Select(r => r.Message))
             Subscribers[message] = Units.Where(u => u.Routes.Any(r => r.Message == message && r.Kind == "subscribes")).ToArray();
     }

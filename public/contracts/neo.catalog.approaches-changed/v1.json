@@ -5,7 +5,7 @@
     "unavailable"
   ],
   "key": "neo.catalog.approaches-changed@1",
-  "description": "After commit, reload affected days. Notifications are transient.",
+  "description": "After commit, reload affected days. Delivery can repeat. Deduplicate by revision.",
   "timeoutMs": 25000,
   "errors": [
     "invalid_range",

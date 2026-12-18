@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../platform/Hosting/Hosting.csproj" />
+    <ProjectReference Include="../../../platform/ModuleHost/ModuleHost.csproj" />
+    <ProjectReference Include="../Warehouse/Warehouse.csproj" />
+    <ProjectReference Include="../Counter/Counter.csproj" />
+    <None Update="application.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

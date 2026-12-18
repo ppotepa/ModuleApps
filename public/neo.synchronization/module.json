@@ -2,6 +2,7 @@
   "id": "neo.synchronization",
   "version": "1.0.0",
   "manifestVersion": 1,
+  "required": false,
   "handles": [],
   "requires": [
     "neo.catalog.ensure-coverage@1"

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../../platform/Abstractions/Abstractions.csproj" />
+    <ProjectReference Include="../Abstractions/Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

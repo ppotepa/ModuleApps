@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory(dir=root/'modules',prefix='.test-boundary-') as
     (path/'Bad.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../platform/SDK/SDK.csproj"/>
-    <ProjectReference Include="../../platform/Contracts/Contracts.csproj"/>
+    <ProjectReference Include="../../contracts/Catalog/Catalog.Contracts.csproj"/>
   </ItemGroup>
 </Project>""")
     (path/'Broken.cs').write_text("""using Modules;
@@ -17,7 +17,7 @@ internal sealed class Broken : IAppModule
     public void Register(IModuleBuilder builder) => builder.WithIdentity("test","1.0.0");
     public void Unused(IModuleBuilder builder) => builder.Messages.Require<GetApproaches>();
 }
-internal sealed class ClientConsumer(IClient<GetApproaches,ApproachesResult> client, IPublisher<ApproachesChanged> events)
+internal sealed class ClientConsumer(IClient<GetApproaches,ApproachesResult> client, IRecipientPublisher<ApproachesChanged> events)
 {
     internal object Use() => (client, events);
 }

@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Local ModuleApps developer CLI. Requires only the Python standard library."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from context import ContextGenerator
+from scaffold import Scaffolder
+from workspace import Workspace, WorkspaceError
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="moduleapps", description="Inspect, validate and work with ModuleApps manifests.")
+    parser.add_argument("--root", type=Path, help="Workspace root. Defaults to the current directory or a parent workspace.")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    commands.add_parser("list", help="List modules and their versions")
+    new = commands.add_parser("new", help="Create a module project from the workspace template")
+    new_commands = new.add_subparsers(dest="new_kind", required=True)
+    new_module = new_commands.add_parser("module", help="Create a module project")
+    new_module.add_argument("name")
+    new_module.add_argument("--id", dest="module_id")
+
+    inspect = commands.add_parser("inspect", help="Inspect a module's manifest and operations")
+    inspect.add_argument("module")
+    graph = commands.add_parser("graph", help="Show request and event dependencies")
+    graph.add_argument("--format", choices=("mermaid", "text"), default="mermaid")
+    validate = commands.add_parser("validate", help="Validate generated manifests, schemas and dependency edges")
+    validate.add_argument("--json", action="store_true", help="Emit machine-readable validation results")
+    impact = commands.add_parser("impact", help="Find modules affected by a contract operation")
+    impact.add_argument("operation")
+    context = commands.add_parser("context", help="Generate a focused module context pack")
+    context.add_argument("module")
+    context.add_argument("--feature", help="Feature folder, for example EnsureCoverage")
+    context.add_argument("--output", type=Path, help="Write the generated context to this path")
+    benchmark = commands.add_parser("context-benchmark", help="Compare focused context size with source-repository size")
+    benchmark.add_argument("module")
+    benchmark.add_argument("--feature")
+    test = commands.add_parser("test", help="Run the module integration test suite")
+    test.add_argument("module", nargs="?", help="Module to inspect before running the shared module test suite")
+    test.add_argument("--no-build", action="store_true", help="Do not build before running tests")
+    commands.add_parser("mcp", help="Serve read-only ModuleApps discovery tools over MCP stdio")
+    return parser
+
+
+def render_inspect(workspace: Workspace, name: str) -> str:
+    modules = workspace.modules()
+    module_id = workspace.resolve_module(name, modules)
+    manifest = modules[module_id]
+    dependencies = workspace.json(f"public/{module_id}/dependencies.json")
+    lines = [f"{module_id} {manifest.get('version', '?')}", f"required: {manifest.get('required', True)}", ""]
+    for kind in ("handles", "requires", "publishes", "subscribes"):
+        operations = manifest.get(kind, [])
+        lines.append(kind + (":" if operations else ": none"))
+        for operation in operations:
+            dependency = next((item["provider"] for item in dependencies if item["operation"] == operation), None)
+            suffix = f"  [{dependency}]" if dependency else ""
+            lines.append(f"  {operation}{suffix}")
+    if manifest.get("checks"):
+        lines.append("checks:")
+        lines.extend(f"  {item['phase']}: {item['id']}" for item in manifest["checks"])
+    lines += ["", f"source: modules/{workspace.source_module_dir(module_id)}"]
+    return "\n".join(lines)
+
+
+def render_graph(workspace: Workspace, output_format: str) -> str:
+    edges = workspace.graph()
+    if output_format == "text":
+        return "\n".join(f"{source} -[{relationship}: {operation}]-> {target}"
+                         for source, target, operation, relationship in edges) or "No inter-module operations."
+    lines = ["flowchart LR"]
+    nodes: set[str] = set()
+    for source, target, operation, relationship in edges:
+        source_id = "module_" + re.sub(r"[^A-Za-z0-9_]", "_", source)
+        target_id = "module_" + re.sub(r"[^A-Za-z0-9_]", "_", target)
+        for module_id, node_id in ((source, source_id), (target, target_id)):
+            if node_id not in nodes:
+                lines.append(f'  {node_id}["{module_id}"]')
+                nodes.add(node_id)
+        lines.append(f'  {source_id} -->|{relationship}: {operation}| {target_id}')
+    return "\n".join(lines)
+
+
+def render_impact(workspace: Workspace, operation: str) -> str:
+    key = workspace.resolve_operation(operation)
+    providers = workspace.operations()
+    owner = providers[key][0]
+    direct = workspace.consumers(key)
+    lines = [f"Impact for {key}", f"owner: {owner}", "direct consumers: " + (", ".join(direct) if direct else "none")]
+    # Changes to a provider may also affect callers of the direct consumers' operations.
+    modules = workspace.modules()
+    downstream: set[str] = set(direct)
+    changed = True
+    while changed:
+        changed = False
+        for consumer, manifest in modules.items():
+            if consumer not in downstream and any(providers.get(dep, (None, None))[0] in downstream
+                                                  for dep in manifest.get("requires", [])):
+                downstream.add(consumer)
+                changed = True
+    indirect = sorted(downstream - set(direct))
+    lines.append("transitive request consumers: " + (", ".join(indirect) if indirect else "none"))
+    return "\n".join(lines)
+
+
+def run_test(workspace: Workspace, module: str | None, no_build: bool) -> int:
+    if module:
+        workspace.manifest(module)
+        print(f"This checkout has one shared module test executable. The selected module is present in that suite.")
+    command = ["dotnet", "run", "--project", "tests/ModuleTests/ModuleTests.csproj", "--configuration", "Release"]
+    if no_build:
+        command.append("--no-build")
+    print("$ " + " ".join(command))
+    try:
+        return subprocess.run(command, cwd=workspace.root, check=False).returncode
+    except FileNotFoundError:
+        print("dotnet was not found. Install the .NET 10 SDK.", file=sys.stderr)
+        return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "mcp":
+        try:
+            from mcp_server import serve
+            workspace = Workspace(args.root) if args.root else Workspace.discover()
+            return serve(workspace)
+        except WorkspaceError as ex:
+            print(str(ex), file=sys.stderr)
+            return 2
+    try:
+        workspace = Workspace(args.root) if args.root else Workspace.discover()
+        if args.command == "list":
+            for module_id, manifest in workspace.modules().items():
+                required = "required" if manifest.get("required", True) else "optional"
+                print(f"{module_id:<25} {manifest.get('version', '?'):<10} {required}")
+        elif args.command == "new":
+            target = Scaffolder(workspace).create_module(args.name, args.module_id)
+            print(f"Created {target.relative_to(workspace.root)}")
+            print("Next: add the project to NEO.Watch.slnx, select it in hosts/AppHost/Program.cs, and add its version to application.json.")
+        elif args.command == "inspect":
+            print(render_inspect(workspace, args.module))
+        elif args.command == "graph":
+            print(render_graph(workspace, args.format))
+        elif args.command == "validate":
+            findings = workspace.validate()
+            if args.json:
+                print(json.dumps([finding.__dict__ for finding in findings], indent=2))
+            else:
+                for finding in findings:
+                    print(f"{finding.severity.upper()}: {finding.message}")
+            return 1 if any(finding.severity == "error" for finding in findings) else 0
+        elif args.command == "impact":
+            print(render_impact(workspace, args.operation))
+        elif args.command == "context":
+            body, paths = ContextGenerator(workspace).build(args.module, args.feature)
+            if args.output:
+                destination = args.output if args.output.is_absolute() else workspace.root / args.output
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_text(body, encoding="utf-8")
+                try:
+                    display_path = destination.relative_to(workspace.root)
+                except ValueError:
+                    display_path = destination
+                print(f"Wrote {display_path} ({len(paths)} files, {len(body.encode('utf-8'))} bytes)")
+            else:
+                sys.stdout.write(body)
+        elif args.command == "context-benchmark":
+            result = ContextGenerator(workspace).benchmark(args.module, args.feature)
+            print(json.dumps(result, indent=2))
+        elif args.command == "test":
+            return run_test(workspace, args.module, args.no_build)
+        return 0
+    except WorkspaceError as ex:
+        print(f"error: {ex}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

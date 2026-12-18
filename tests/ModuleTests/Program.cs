@@ -10,6 +10,10 @@ static void Assert(bool ok, string description)
 }
 
 RegistrationTests.Run();
+HostingTests.Run();
+await CallBudgetTests.Run();
+await OutboxTests.Run();
+await TransportConformanceTests.Run();
 
 var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
 var clock = new Clock();

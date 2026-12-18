@@ -6,6 +6,38 @@ namespace Runtime;
 
 internal static class ManifestWriter
 {
+    private static object Manifest(Unit unit)
+    {
+        string[] Keys(string kind) => unit.Routes.Where(r => r.Kind == kind).Select(r => Unit.Op(r.Message).Key).Order().ToArray();
+        return new
+        {
+            id = unit.Info.Id,
+            version = unit.Info.Version,
+            manifestVersion = 1,
+            required = unit.Required,
+            handles = Keys("handles"),
+            requires = Keys("requires"),
+            publishes = Keys("publishes"),
+            subscribes = Keys("subscribes"),
+            checks = unit.Checks.Select(c => new { id = c.Id, phase = c.Startup ? "startup" : "readiness" })
+        };
+    }
+
+    internal static System.Reflection.Assembly[] ContractAssemblies(Unit[] units)
+    {
+        var roots = units.SelectMany(u => u.Routes).Select(r => r.Message.Assembly).Distinct();
+        var pending = new Queue<System.Reflection.Assembly>(roots);
+        var visited = new HashSet<System.Reflection.Assembly>();
+        while (pending.TryDequeue(out var assembly))
+        {
+            if (!visited.Add(assembly)) continue;
+            foreach (var reference in assembly.GetReferencedAssemblies())
+                if (reference.Name?.EndsWith(".Contracts", StringComparison.Ordinal) == true)
+                    pending.Enqueue(System.Reflection.Assembly.Load(reference));
+        }
+        return visited.OrderBy(a => a.GetName().Name, StringComparer.Ordinal).ToArray();
+    }
+
     internal static void Export(string root, Unit[] Units)
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true };
@@ -16,6 +48,12 @@ internal static class ManifestWriter
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, JsonSerializer.Serialize(data, options) + "\n");
         }
+        Write("release.json", new
+        {
+            modules = Units.Select(unit => new { unit.Info.Id, unit.Info.Version, unit.Required }),
+            contracts = ContractAssemblies(Units).Select(a => a.GetName())
+                .Select(a => new { a.Name, version = a.Version!.ToString() })
+        });
         Write("index.json", Units.Select(u => new
         {
             id = u.Info.Id,
@@ -24,7 +62,7 @@ internal static class ManifestWriter
         }));
         foreach (var unit in Units)
         {
-            Write($"{unit.Info.Id}/module.json", unit.Manifest());
+            Write($"{unit.Info.Id}/module.json", Manifest(unit));
             var context = new List<string> { "# " + unit.Info.Id + " " + unit.Info.Version, "", "Use only these public operations. See ../contracts for JSON examples, schemas and errors.", "" };
             Write($"{unit.Info.Id}/dependencies.json", unit.Routes.Where(r => r.Kind is "requires" or "subscribes")
                 .Select(r => new

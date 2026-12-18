@@ -5,7 +5,7 @@ using Neo;
 namespace Catalog;
 
 internal sealed class Importer(TimeProvider clock, Store store, IClient<FetchEarthApproaches, Approach[]> gateway,
-    IPublisher<ApproachesChanged> events)
+    Outbox outbox)
 {
     private readonly SemaphoreSlim mutex = new(1);
     private DateTimeOffset retryAfter;
@@ -13,6 +13,7 @@ internal sealed class Importer(TimeProvider clock, Store store, IClient<FetchEar
     {
         Dates.Validate(q.From, q.To);
         await mutex.WaitAsync(ct);
+        bool committed = false;
         try
         {
             var now = clock.GetUtcNow();
@@ -34,10 +35,14 @@ internal sealed class Importer(TimeProvider clock, Store store, IClient<FetchEar
                     || DateOnly.FromDateTime(a.AtUtc.UtcDateTime) > part.To))
                     throw new ModuleError("invalid_feed");
                 rev = store.Save(part, data, ct);
-                await events.PublishAsync(new(part.From, part.To, rev), CancellationToken.None);
+                committed = true;
             }
             return rev;
         }
-        finally { mutex.Release(); }
+        finally
+        {
+            mutex.Release();
+            if (committed) await outbox.FlushAsync(CancellationToken.None);
+        }
     }
 }

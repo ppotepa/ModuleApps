@@ -25,7 +25,7 @@ Timeout: 25000 ms. Errors: invalid_range, invalid_feed, nasa_rate_limit, nasa_un
 Example: {"from":"2026-12-17","to":"2026-12-23"}
 
 ## publishes neo.catalog.approaches-changed@1
-After commit, reload affected days. Notifications are transient.
+After commit, reload affected days. Delivery can repeat. Deduplicate by revision.
 Request: Neo.ApproachesChanged. Response: none.
 Timeout: 25000 ms. Errors: invalid_range, invalid_feed, nasa_rate_limit, nasa_unavailable, retry_later, storage_unavailable.
 Example: {"from":"2026-12-17","to":"2026-12-23","revision":1}

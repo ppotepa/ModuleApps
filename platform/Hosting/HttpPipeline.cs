@@ -10,8 +10,9 @@ internal static class HttpPipeline
     {
         app.Use(async (ctx, next) =>
         {
+            ctx.Response.Headers["X-Correlation-ID"] = System.Diagnostics.Activity.Current?.TraceId.ToString() ?? ctx.TraceIdentifier;
             var path = ctx.Request.Path;
-            if (path == "/livez" || path == "/readyz" || path == "/startupz" || path == "/healthz" || path == "/healthz/modules")
+            if (path == "/livez" || path == "/readyz" || path == "/startupz" || path == "/healthz" || path == "/healthz/modules" || path == "/healthz/flows")
             {
                 await next();
                 return;
@@ -38,6 +39,12 @@ internal static class HttpPipeline
             var ip = ctx.Connection.RemoteIpAddress;
             if (ip == null || !System.Net.IPAddress.IsLoopback(ip)) return Results.NotFound();
             return Results.Json(health.Details());
+        });
+        app.MapGet("/healthz/flows", (HttpContext ctx) =>
+        {
+            var ip = ctx.Connection.RemoteIpAddress;
+            if (ip == null || !System.Net.IPAddress.IsLoopback(ip)) return Results.NotFound();
+            return Results.Content(FlowView.Render(composition, health), "text/html; charset=utf-8");
         });
         foreach (var mapper in composition.Extensions<IModuleEndpoints>()) mapper.Map(app, composition);
     }

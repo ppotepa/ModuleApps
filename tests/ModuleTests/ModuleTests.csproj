@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="../../platform/Hosting/Hosting.csproj" />
     <ProjectReference Include="../../platform/Testing/Testing.csproj" />
     <ProjectReference Include="../../modules/Catalog/Catalog.csproj" />
     <ProjectReference Include="../../modules/NasaGateway/NasaGateway.csproj" />
-    <ProjectReference Include="../../platform/Contracts/Contracts.csproj" />
+    <ProjectReference Include="../../contracts/Catalog/Catalog.Contracts.csproj" />
+    <ProjectReference Include="../../contracts/NasaGateway/NasaGateway.Contracts.csproj" />
   </ItemGroup>
 <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
 </Project>

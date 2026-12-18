@@ -57,7 +57,7 @@ public sealed class BoundaryAnalyzer : DiagnosticAnalyzer
             {
                 var p = (IParameterSymbol)ctx.Symbol;
                 if (p.Type is not INamedTypeSymbol t || !t.IsGenericType || t.ContainingNamespace.ToDisplayString() != "Modules") return;
-                if (t.Name is "IClient" or "IPublisher") consumers.Add(p);
+                if (t.Name is "IClient" or "IPublisher" or "IRecipientPublisher") consumers.Add(p);
             }, SymbolKind.Parameter);
         });
     }

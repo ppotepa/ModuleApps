@@ -19,9 +19,13 @@ public sealed class CatalogModule(string path, string source) : IAppModule
 
         builder.Health
             .AddStartupCheck<Schema>("catalog.schema")
-            .AddReadinessCheck<Storage>("catalog.storage");
+            .AddReadinessCheck<Storage>("catalog.storage")
+            .AddReadinessCheck<OutboxHealth>("catalog.outbox");
 
-        builder.Services.AddSingleton(sp => new Store(path, source, sp.GetRequiredService<TimeProvider>()));
+        builder.Services.AddSingleton(sp => new Store(path, source, sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<IRecipientPublisher<ApproachesChanged>>()));
+        builder.Services.AddSingleton<Outbox>();
+        builder.Services.AddHostedService<OutboxWorker>();
         builder.Services.AddSingleton<Importer>();
         builder.Services.AddSingleton(typeof(IPipelineBehavior<,>), typeof(StorageBoundary<,>));
     }

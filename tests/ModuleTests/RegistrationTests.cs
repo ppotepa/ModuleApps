@@ -24,6 +24,16 @@ internal static class RegistrationTests
             b.Services.AddSingleton<IClient<GetApproaches, ApproachesResult>>(_ => throw new Exception());
         }));
 
+        Reject("MOD004", new TestModule(b =>
+        {
+            b.WithIdentity("one", "1");
+            b.Messages.Handle<First, int, FirstHandler>().Require<Second>();
+        }), new TestModule(b =>
+        {
+            b.WithIdentity("two", "1");
+            b.Messages.Handle<Second, int, SecondHandler>().Require<First>();
+        }));
+
         var owner = new TestModule(b =>
         {
             b.WithIdentity("one", "1");
@@ -62,6 +72,18 @@ internal static class RegistrationTests
         public void Register(IModuleBuilder builder) => configure(builder);
     }
 
+    [Operation("test.first", 1, "First")]
+    private sealed record First : IQuery<int>;
+    [Operation("test.second", 1, "Second")]
+    private sealed record Second : IQuery<int>;
+    private sealed class FirstHandler : IHandler<First, int>
+    {
+        public Task<int> HandleAsync(First request, CancellationToken ct) => Task.FromResult(1);
+    }
+    private sealed class SecondHandler : IHandler<Second, int>
+    {
+        public Task<int> HandleAsync(Second request, CancellationToken ct) => Task.FromResult(2);
+    }
     private sealed class PrivateStore;
     private sealed class Consumer(PrivateStore store)
     {

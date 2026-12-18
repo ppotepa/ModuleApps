@@ -6,14 +6,19 @@ using Neo;
 
 namespace Catalog;
 
-internal sealed partial class Store(string path, string source, TimeProvider clock)
+internal sealed partial class Store(string path, string source, TimeProvider clock,
+    IRecipientPublisher<ApproachesChanged> events)
 {
+    private readonly string[] recipients = events.Recipients
+        .Where(recipient => !string.IsNullOrWhiteSpace(recipient))
+        .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
     public SqliteConnection Open(bool create = false)
     {
         var db = new SqliteConnection(new SqliteConnectionStringBuilder
         {
             DataSource = path,
             Pooling = false,
+            ForeignKeys = true,
             DefaultTimeout = 1,
             Mode = create ? SqliteOpenMode.ReadWriteCreate : SqliteOpenMode.ReadWrite
         }.ToString());
@@ -85,6 +90,33 @@ internal sealed partial class Store(string path, string source, TimeProvider clo
             cmd.Parameters.AddWithValue("$data", JsonSerializer.Serialize(groups[day].ToArray()));
             cmd.Parameters.AddWithValue("$rev", rev);
             cmd.ExecuteNonQuery();
+        }
+        cmd.Parameters.Clear();
+        if (recipients.Length > 0)
+        {
+            var message = new ApproachesChanged(range.From, range.To, rev);
+            cmd.CommandText = """
+                INSERT INTO catalog_outbox(revision,first_day,last_day,payload,created_utc)
+                VALUES ($rev,$first,$last,$payload,$now)
+                """;
+            cmd.Parameters.AddWithValue("$rev", rev);
+            cmd.Parameters.AddWithValue("$first", range.From.DayNumber);
+            cmd.Parameters.AddWithValue("$last", range.To.DayNumber);
+            cmd.Parameters.AddWithValue("$payload", JsonSerializer.Serialize(message));
+            cmd.Parameters.AddWithValue("$now", clock.GetUtcNow().ToUnixTimeSeconds());
+            cmd.ExecuteNonQuery();
+            foreach (var recipient in recipients)
+            {
+                cmd.Parameters.Clear();
+                cmd.CommandText = """
+                    INSERT INTO catalog_outbox_delivery(revision,recipient,next_attempt)
+                    VALUES ($rev,$recipient,$now)
+                    """;
+                cmd.Parameters.AddWithValue("$rev", rev);
+                cmd.Parameters.AddWithValue("$recipient", recipient);
+                cmd.Parameters.AddWithValue("$now", clock.GetUtcNow().ToUnixTimeSeconds());
+                cmd.ExecuteNonQuery();
+            }
         }
         ct.ThrowIfCancellationRequested();
         tx.Commit();

@@ -1,38 +1,58 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Runtime;
+using Modules.Hosting.Ipc;
 
 namespace Modules.Hosting;
-
-public sealed class ModuleCollection
-{
-    internal ModuleCollection() { }
-    private readonly List<IAppModule> modules = [];
-    internal IAppModule[] Snapshot() => modules.ToArray();
-
-    public ModuleCollection Add<T>() where T : IAppModule, new() => Add(new T());
-
-    public ModuleCollection Add(IAppModule module)
-    {
-        ArgumentNullException.ThrowIfNull(module);
-        modules.Add(module);
-        return this;
-    }
-}
 
 public sealed class ModuleAppBuilder
 {
     private readonly WebApplicationBuilder web;
     private readonly List<Func<bool>> availability = [];
-    private Func<string, int> errorStatus = _ => 500;
+    private Func<string, int> errorStatus = code => code switch
+    {
+        "busy" => 429, "unavailable" => 503, "timeout" => 504, "message_too_large" => 413, _ => 500
+    };
+    private Dictionary<string, int> errorCodes = [];
+    private readonly WorkerPlan? worker;
     private string? manifest;
     private bool built;
 
-    internal ModuleAppBuilder(string[] args) => web = WebApplication.CreateBuilder(args);
+    private readonly HashSet<string> isolated = new(StringComparer.Ordinal);
+
+    internal ModuleAppBuilder(string[] args, WorkerPlan? worker = null)
+    {
+        this.worker = worker;
+        web = worker == null ? WebApplication.CreateBuilder(args)
+            : WebApplication.CreateEmptyBuilder(new WebApplicationOptions
+            {
+                Args = [], ContentRootPath = AppContext.BaseDirectory
+            });
+        if (worker != null)
+        {
+            web.WebHost.UseKestrel();
+            web.Services.AddRouting();
+            foreach (var item in worker.Modules)
+            {
+                Modules.Add(item.Create());
+                if (!item.Required) Modules.Optional();
+            }
+            UseErrorStatus(worker.ErrorCodes);
+            isolated.UnionWith(worker.Groups);
+        }
+    }
+
+    public ModuleAppBuilder Isolate(string moduleId)
+    {
+        isolated.Add(moduleId);
+        return this;
+    }
+
     public IConfiguration Configuration => web.Configuration;
+    public TransportOptions Transports { get; } = new();
+    public MessagingOptions Messaging { get; } = new();
     public ModuleCollection Modules { get; } = new();
 
     public ModuleAppBuilder UseManifest(string path)
@@ -47,6 +67,14 @@ public sealed class ModuleAppBuilder
         return this;
     }
 
+    public ModuleAppBuilder UseErrorStatus(IReadOnlyDictionary<string, int> mapping)
+    {
+        errorCodes = new(mapping);
+        return this;
+    }
+
+    private int Status(string code) => errorCodes.TryGetValue(code, out var result) ? result : errorStatus(code);
+
     public ModuleAppBuilder RequireAvailability(Func<bool> check)
     {
         availability.Add(check);
@@ -57,50 +85,51 @@ public sealed class ModuleAppBuilder
     {
         if (built) throw new InvalidOperationException("The host has already been built");
         built = true;
-        var path = manifest ?? throw new InvalidOperationException("Missing release manifest");
-        var expected = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path))
-            ?? throw new InvalidDataException("Invalid release manifest");
-        var composition = new Composition(Modules.Snapshot());
+        var expected = worker?.Modules.ToDictionary(m => m.Id, m => m.Version)
+            ?? ReleaseFiles.Read(manifest);
+        var composition = Modules.Compose();
+        composition.MaxDepth = worker?.MaxDepth ?? Configuration.GetValue("MaxCallDepth", Messaging.MaxDepth);
+        composition.ConfigureMessaging(worker?.Limits ?? Messaging.Read(Configuration));
+        if (composition.MaxDepth is < 1 or > 128) throw new InvalidOperationException("MaxCallDepth must be 1..128");
+        PeerNetwork? network = null;
         try
         {
-            composition.Build(expected);
-            if (Configuration["Export"] is string output)
+            if (worker != null || Configuration["Export"] == null)
             {
-                composition.Export(output);
-                if (Configuration["VerifyContracts"] is string baseline)
+                if (worker == null && Configuration["Isolate"] is string selection)
                 {
-                    try { Compatibility.Verify(baseline, output); }
-                    catch (InvalidOperationException ex)
-                    {
-                        Console.Error.WriteLine(ex.Message);
-                        Environment.ExitCode = 1;
-                    }
+                    if (selection == "*") isolated.UnionWith(expected.Keys);
+                    else isolated.UnionWith(selection.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                 }
+                if (isolated.Count > 0) network = new PeerNetwork(composition, isolated, worker);
+            }
+            if (worker == null)
+            {
+                for (var i = 0; i < composition.Units.Length; i++)
+                {
+                    var unit = composition.Units[i];
+                    if (unit.Node != 0 && !Modules.Entries[i].CanIsolate)
+                        throw new InvalidOperationException($"Cannot isolate instance {unit.Info.Id}. Use Add<T>() or AddConfigured<T>().");
+                }
+            }
+            worker?.Validate(composition);
+            Transports.Apply(composition);
+            composition.Build(expected);
+            if (worker == null && Configuration["Export"] is string output)
+            {
+                ReleaseFiles.Export(composition, output, Configuration["VerifyContracts"]);
                 return new ModuleApp(composition, null);
             }
 
-            var gates = availability.ToArray();
-            var health = new Health(composition, () => gates.All(check => check()));
-            composition.Ready = () => health.Ready;
-            web.Services.AddHostedService(_ => health);
-            foreach (var worker in composition.Extensions<IHostedService>())
-                web.Services.AddSingleton<IHostedService>(worker);
-            var app = web.Build();
-            try
-            {
-                HttpPipeline.Map(app, composition, health, errorStatus);
-                return new ModuleApp(composition, app);
-            }
-            catch
-            {
-                ((IDisposable)app).Dispose();
-                throw;
-            }
+            return new HostRuntime(web, worker, availability.ToArray(), Modules.Entries, errorCodes, Status)
+                .Build(composition, network);
         }
         catch
         {
+            network?.Dispose();
             composition.Dispose();
             throw;
         }
     }
+
 }

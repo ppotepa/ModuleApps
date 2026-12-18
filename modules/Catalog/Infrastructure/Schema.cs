@@ -17,7 +17,7 @@ internal sealed partial class Store
         cmd.Transaction = tx;
         cmd.CommandText = "PRAGMA user_version";
         var version = (long)cmd.ExecuteScalar()!;
-        if (version is < 0 or > 1) throw new ModuleError("unsupported_schema");
+        if (version is < 0 or > 3) throw new ModuleError("unsupported_schema");
         if (version == 0)
         {
             cmd.CommandText = """
@@ -26,12 +26,88 @@ internal sealed partial class Store
                     payload TEXT NOT NULL, revision INTEGER NOT NULL);
                 """;
             cmd.ExecuteNonQuery();
-            Verify(cmd);
-            cmd.CommandText = "PRAGMA user_version = 1";
+        }
+        Verify(cmd);
+        if (version < 2)
+        {
+            cmd.CommandText = """
+                CREATE TABLE catalog_outbox (
+                    revision INTEGER PRIMARY KEY, first_day INTEGER NOT NULL, last_day INTEGER NOT NULL);
+                PRAGMA user_version = 2;
+                """;
             cmd.ExecuteNonQuery();
         }
-        else Verify(cmd);
+        if (version < 3)
+        {
+            cmd.CommandText = """
+                ALTER TABLE catalog_outbox ADD COLUMN payload TEXT;
+                ALTER TABLE catalog_outbox ADD COLUMN created_utc INTEGER NOT NULL DEFAULT 0;
+                CREATE TABLE catalog_outbox_delivery (
+                    revision INTEGER NOT NULL,
+                    recipient TEXT NOT NULL,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    next_attempt INTEGER NOT NULL,
+                    delivered_utc INTEGER,
+                    dead_lettered_utc INTEGER,
+                    last_error TEXT,
+                    PRIMARY KEY(revision, recipient),
+                    FOREIGN KEY(revision) REFERENCES catalog_outbox(revision) ON DELETE CASCADE);
+                """;
+            cmd.ExecuteNonQuery();
+            MigrateOutbox(cmd);
+            cmd.CommandText = "PRAGMA user_version = 3";
+            cmd.ExecuteNonQuery();
+        }
+        VerifyOutbox(cmd);
         tx.Commit();
+    }
+
+    private static void VerifyOutbox(SqliteCommand cmd)
+    {
+        cmd.CommandText = "SELECT revision, first_day, last_day, payload, created_utc FROM catalog_outbox LIMIT 0";
+        cmd.ExecuteNonQuery();
+        cmd.CommandText = "SELECT revision, recipient, attempts, next_attempt, delivered_utc, dead_lettered_utc, last_error FROM catalog_outbox_delivery LIMIT 0";
+        cmd.ExecuteNonQuery();
+    }
+
+    private void MigrateOutbox(SqliteCommand cmd)
+    {
+        cmd.CommandText = "SELECT revision, first_day, last_day FROM catalog_outbox ORDER BY revision";
+        var old = new List<(long Revision, int First, int Last)>();
+        using (var rows = cmd.ExecuteReader())
+            while (rows.Read()) old.Add((rows.GetInt64(0), rows.GetInt32(1), rows.GetInt32(2)));
+
+        var recipients = events.Recipients.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+        foreach (var row in old)
+        {
+            var message = new ApproachesChanged(DateOnly.FromDayNumber(row.First),
+                DateOnly.FromDayNumber(row.Last), row.Revision);
+            cmd.Parameters.Clear();
+            cmd.CommandText = "UPDATE catalog_outbox SET payload=$payload,created_utc=$created WHERE revision=$revision";
+            cmd.Parameters.AddWithValue("$payload", JsonSerializer.Serialize(message));
+            cmd.Parameters.AddWithValue("$created", clock.GetUtcNow().ToUnixTimeSeconds());
+            cmd.Parameters.AddWithValue("$revision", row.Revision);
+            cmd.ExecuteNonQuery();
+            foreach (var recipient in recipients)
+            {
+                cmd.Parameters.Clear();
+                cmd.CommandText = """
+                    INSERT INTO catalog_outbox_delivery(revision,recipient,next_attempt)
+                    VALUES ($revision,$recipient,$now)
+                    """;
+                cmd.Parameters.AddWithValue("$revision", row.Revision);
+                cmd.Parameters.AddWithValue("$recipient", recipient);
+                cmd.Parameters.AddWithValue("$now", clock.GetUtcNow().ToUnixTimeSeconds());
+                cmd.ExecuteNonQuery();
+            }
+            if (recipients.Length == 0)
+            {
+                cmd.Parameters.Clear();
+                cmd.CommandText = "DELETE FROM catalog_outbox WHERE revision=$revision";
+                cmd.Parameters.AddWithValue("$revision", row.Revision);
+                cmd.ExecuteNonQuery();
+            }
+        }
     }
 
     private static void Verify(SqliteCommand cmd)
@@ -52,8 +128,9 @@ internal sealed partial class Store
         using var cmd = db.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "PRAGMA user_version";
-        if ((long)cmd.ExecuteScalar()! != 1) throw new ModuleError("unsupported_schema");
+        if ((long)cmd.ExecuteScalar()! != 3) throw new ModuleError("unsupported_schema");
         Verify(cmd);
+        VerifyOutbox(cmd);
         cmd.CommandText = "INSERT INTO days(day,synced,payload,revision) VALUES(-1,0,'[]',0)";
         cmd.ExecuteNonQuery();
         cmd.CommandText = "SELECT payload FROM days WHERE day=-1";
