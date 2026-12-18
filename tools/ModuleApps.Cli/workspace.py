@@ -105,10 +105,18 @@ class Workspace:
                     result[operation] = (module_id, kind)
         return result
 
-    def graph(self) -> list[tuple[str, str, str, str]]:
+    def graph(self, features: bool = False) -> list[tuple[str, str, str, str]]:
         """Return source, target, operation, and request/event relationship."""
         modules = self.modules()
         providers = self.operations()
+        def endpoints(module, role, operation):
+            if features:
+                names = [module + "/" + item["id"] for item in modules[module].get("features", [])
+                         if operation in item.get(role, [])]
+                if names:
+                    return names
+            return [module]
+
         edges: list[tuple[str, str, str, str]] = []
         for consumer, manifest in modules.items():
             for kind in ("requires", "subscribes"):
@@ -119,14 +127,21 @@ class Workspace:
                     # A module may require its own operation when adapting a legacy API.
                     # Core dispatches this call in the same container, so it is not an
                     # inter-module graph edge and cannot form a process-level deadlock.
-                    if owner == consumer:
-                        continue
-                    if kind == "requires":
-                        source, target, relationship = consumer, owner, "request"
-                    else:
-                        source, target, relationship = owner, consumer, "event"
-                    edges.append((source, target, operation, relationship))
+                    request = kind == "requires"
+                    for provider in endpoints(owner, "handles" if request else "publishes", operation):
+                        for client in endpoints(consumer, kind, operation):
+                            if client == provider:
+                                continue
+                            source, target = (client, provider) if request else (provider, client)
+                            edges.append((source, target, operation, "request" if request else "event"))
         return edges
+
+    @staticmethod
+    def select_feature(manifest: dict, feature: str) -> dict:
+        entries = [item for item in manifest.get("features", []) if item["id"].casefold() == feature.casefold()]
+        if len(entries) != 1:
+            raise WorkspaceError(f"Unknown or ambiguous feature '{feature}' in {manifest['id']}")
+        return entries[0]
 
     def validate(self) -> list[Finding]:
         findings: list[Finding] = []
@@ -169,6 +184,21 @@ class Workspace:
             findings.append(Finding("error", f"invalid release inventory: {ex}"))
 
         for module_id, manifest in modules.items():
+            seen = set()
+            entries = manifest.get("features", [])
+            if not isinstance(entries, list):
+                findings.append(Finding("error", f"{module_id}: invalid features"))
+                entries = []
+            for entry in entries:
+                name = entry.get("id") if isinstance(entry, dict) else None
+                if not isinstance(name, str) or not name or name.casefold() in seen:
+                    findings.append(Finding("error", f"{module_id}: invalid or duplicate feature ID"))
+                    continue
+                seen.add(name.casefold())
+                for kind in ("handles", "requires", "publishes", "subscribes"):
+                    keys = entry.get(kind)
+                    if not isinstance(keys, list) or any(key not in manifest.get(kind, []) for key in keys):
+                        findings.append(Finding("error", f"{module_id}/{name}: inconsistent {kind}"))
             if manifest.get("id") != module_id:
                 findings.append(Finding("error", f"{module_id}: module manifest ID does not match index"))
             dependencies_path = self.path(str(self.manifests / module_id / "dependencies.json"))

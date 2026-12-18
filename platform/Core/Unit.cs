@@ -24,23 +24,30 @@ internal sealed class Unit
     internal bool Registers<T>() => registrations.Any(d => d.ServiceType == typeof(T));
     public ModuleIdentity Info { get; }
     internal ModuleAddress Address { get; set; }
+    internal FeatureDefinition[] Features { get; }
     public Binding[] Routes { get; }
     public Probe[] Checks { get; }
     private readonly IServiceCollection registrations;
     public ServiceProvider Services { get; private set; } = null!;
 
-    public Unit(IAppModule module)
+    public Unit(IAppModule module, FeatureFilter? filter = null)
     {
         Stateless = module is IStatelessModule;
-        var builder = new ModuleBuilder();
+        var builder = new ModuleBuilder { Filter = filter };
         module.Register(builder);
         Info = builder.Identity ?? throw new InvalidOperationException($"Missing identity for {module.GetType().Name}");
         Address = new ModuleAddress(Info.Id, "inproc", Info.Id);
-        Routes = builder.Routes.ToArray();
+        Features = builder.Definitions.ToArray();
+        // Multiple features can consume the same client or publisher in the module container.
+        var shared = Features.SelectMany(f => f.Routes).Where(r => r.Kind is "requires" or "publishes").ToHashSet();
+        var seen = new HashSet<Binding>();
+        Routes = builder.Routes.Where(r => !shared.Contains(r) || seen.Add(r)).ToArray();
         Checks = builder.Checks.ToArray();
         registrations = builder.Services;
         if (Checks.GroupBy(p => p.Id).Any(g => g.Count() > 1))
             throw new InvalidOperationException($"Duplicate check in {Info.Id}");
+        if (Routes.Where(r => r.Kind == "handles").GroupBy(r => r.Message).Any(g => g.Count() > 1))
+            throw new InvalidOperationException($"Duplicate handler in {Info.Id}");
         if (Routes.GroupBy(r => (r.Kind, r.Message, r.Implementation)).Any(g => g.Count() > 1))
             throw new InvalidOperationException($"Duplicate message registration in {Info.Id}");
     }

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../platform/Automation/Automation.csproj" />
+    <ProjectReference Include="../../platform/Testing/Testing.csproj" />
+    <ProjectReference Include="../../samples/Stockroom/Warehouse/Warehouse.csproj" />
+    <ProjectReference Include="../../samples/Stockroom/Stock.Contracts/Stock.Contracts.csproj" />
+  </ItemGroup>
+</Project>

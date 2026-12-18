@@ -40,12 +40,54 @@ public sealed class ModuleCollection
         return this;
     }
 
-    internal Composition Compose()
+    internal Composition Compose(Deployment deployment, Dictionary<string,string> expected,
+        HashSet<string> isolated, bool worker)
     {
-        var app = new Composition(entries.Select(e => e.Module).ToArray());
-        for (var i = 0; i < entries.Count; i++) app.Units[i].Required = entries[i].Required;
-        return app;
+        var modes = deployment.Features ?? [];
+        var remaining = modes.Keys.ToHashSet(StringComparer.Ordinal);
+        var units = new List<Unit>();
+        foreach (var entry in entries.ToArray())
+        {
+            bool Include(ModuleIdentity owner, FeatureDefinition feature, Type type)
+            {
+                var key = owner.Id + "/" + feature.Id;
+                if (!modes.TryGetValue(key, out var mode)) return true;
+                remaining.Remove(key);
+                if (mode == "inline") return true;
+                if (mode == "disabled") return false;
+                var remote = mode == "expose" || RemoteExecution.IsEndpoint(mode);
+                if (remote && (!feature.Stateless || feature.Routes.Length == 0 || feature.Routes.Any(r => r.Kind != "handles")))
+                    throw new InvalidDataException($"Remote feature must be a stateless request handler: {key}");
+                if ((!remote && mode != "process") || !feature.Isolatable)
+                    throw new InvalidDataException($"Unsupported placement for {key}");
+                if (worker) return false;
+
+                var id = owner.Id + "." + feature.Id;
+                if (!expected.TryAdd(id, owner.Version)) throw new InvalidDataException($"Feature ID collision: {id}");
+                var wrapper = (feature.Stateless ? typeof(StatelessSlice<>) : typeof(Slice<>)).MakeGenericType(type);
+                JsonElement[] values = [JsonSerializer.SerializeToElement(id), JsonSerializer.SerializeToElement(owner.Version)];
+                var child = new Registration(WorkerModule.Activate(wrapper, values), values, true) { Required = entry.Required };
+                child.Environment.UnionWith(entry.Environment);
+                entries.Add(child);
+                if (!remote) isolated.Add(id);
+                return false;
+            }
+            units.Add(new Unit(entry.Module, Include) { Required = entry.Required });
+        }
+        if (!worker && remaining.Count != 0)
+            throw new InvalidDataException("Unknown features: " + string.Join(", ", remaining));
+        foreach (var child in entries.Skip(units.Count).ToArray())
+            units.Add(new Unit(child.Module) { Required = child.Required });
+        return new Composition(units);
     }
+
+    private class Slice<T>(string id, string version) : IAppModule where T : IIsolatedFeature, new()
+    {
+        public void Register(IModuleBuilder builder) => builder.WithIdentity(id, version).Features.Add<T>();
+    }
+
+    private sealed class StatelessSlice<T>(string id, string version) : Slice<T>(id, version), IStatelessModule
+        where T : IStatelessFeature, new();
 
     internal IReadOnlyList<Registration> Entries => entries;
     internal sealed record Registration(IAppModule Module, JsonElement[] Arguments, bool CanIsolate)

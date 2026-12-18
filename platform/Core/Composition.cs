@@ -3,12 +3,15 @@ using Modules;
 
 namespace Runtime;
 
-public sealed class Composition(params IAppModule[] modules) : IDisposable, IAvailability
+public sealed class Composition : IDisposable, IAvailability
 {
+    public Composition(params IAppModule[] modules) : this(modules.Select(m => new Unit(m))) { }
+    internal Composition(IEnumerable<Unit> units) => Units = units.ToArray();
+
     public Composition(MessageLimits limits, params IAppModule[] modules) : this(modules)
         => ConfigureMessaging(limits);
 
-    internal Unit[] Units { get; } = modules.Select(m => new Unit(m)).ToArray();
+    internal Unit[] Units { get; }
     internal int Node { get; set; }
     internal IEnumerable<Unit> Local => Units.Where(u => u.Node == Node);
     internal int MaxDepth { get; set; } = 16;

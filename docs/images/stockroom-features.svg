@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 224" role="img">
+<title>Feature dependencies</title>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#ebf3fa;font-size:17px}.meta{font-size:12px;letter-spacing:1.5px;fill:#9db7cf}</style>
+<rect width="100%" height="100%" fill="#0b1624" rx="14"/>
+<text x="32" y="34" class="meta">MODULEAPPS  /  DECLARED ROUTES  /  1</text>
+<text x="32" y="72" style="font-size:26px;font-weight:600">Feature dependencies</text>
+<rect x="32" y="98" width="320" height="80" rx="9" fill="#16293e" stroke="#33516b"/>
+<text x="52" y="126" class="meta">stock.counter</text>
+<text x="52" y="155">checkstock</text>
+<rect x="688" y="98" width="320" height="80" rx="9" fill="#16293e" stroke="#33516b"/>
+<text x="708" y="126" class="meta">stock.warehouse</text>
+<text x="708" y="155">lookup</text>
+<path d="M352 141H684" stroke="#65dfc3" stroke-width="2"/>
+<path d="M688 141l-12 -6v12z" fill="#65dfc3"/>
+<text x="520" y="127" text-anchor="middle" style="fill:#65dfc3">stock.lookup@1</text>
+<text x="520" y="165" text-anchor="middle" class="meta">REQUEST</text>
+</svg>

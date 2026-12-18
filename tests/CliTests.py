@@ -22,6 +22,27 @@ def command(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 
 
 class ModuleAppsCliTests(unittest.TestCase):
+    def test_feature_manifest(self):
+        from workspace import Workspace, WorkspaceError
+        from mcp_server import call_tool
+        workspace = Workspace(ROOT / "samples/Stockroom")
+        detail = call_tool(workspace, "module_inspect", {"module": "Warehouse/lookup"})
+        self.assertIn("stock.lookup@1", detail)
+        graph = call_tool(workspace, "module_graph", {"features": True})
+        from moduleapps import render_graph
+        from xml.etree import ElementTree
+        svg = ElementTree.fromstring(render_graph(workspace,"svg",True))
+        self.assertIn("stock.lookup@1", list(svg.itertext()))
+        self.assertIn("stock.counter/checkstock", graph)
+        self.assertIn("stock.warehouse/lookup", graph)
+        focused = call_tool(workspace, "module_context", {"module": "Warehouse", "feature": "lookup"})
+        self.assertIn("LookupFeature.cs", focused)
+        self.assertIn("feature manifest", focused)
+        self.assertNotIn("CounterModule.cs", focused)
+        with self.assertRaises(WorkspaceError):
+            call_tool(workspace, "module_context", {"module": "Warehouse/unknown"})
+
+
     def test_validate_accepts_workspace_and_self_adapters(self) -> None:
         result = command("validate")
         self.assertIn("Validated 5 modules", result.stdout)

@@ -26,14 +26,16 @@ public sealed class BoundaryAnalyzer : DiagnosticAnalyzer
                 .Where(t => t.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i, module))).ToArray();
             if (definitions.Length == 0) return;
             var register = module.GetMembers("Register").OfType<IMethodSymbol>().Single();
+            var featureRegister = c.GetTypeByMetadataName("Modules.IFeature")?.GetMembers("Register").OfType<IMethodSymbol>().Single();
             var messages = c.GetTypeByMetadataName("Modules.IMessageBuilder");
             var registrations = new System.Collections.Concurrent.ConcurrentBag<IMethodSymbol>();
             var consumers = new System.Collections.Concurrent.ConcurrentBag<IParameterSymbol>();
             start.RegisterOperationAction(ctx =>
             {
                 var call = ((Microsoft.CodeAnalysis.Operations.IInvocationOperation)ctx.Operation).TargetMethod;
-                if (SymbolEqualityComparer.Default.Equals(ctx.ContainingSymbol,
-                    ctx.ContainingSymbol.ContainingType?.FindImplementationForInterfaceMember(register)) &&
+                bool Implements(IMethodSymbol? method) => method != null && SymbolEqualityComparer.Default.Equals(
+                    ctx.ContainingSymbol, ctx.ContainingSymbol.ContainingType?.FindImplementationForInterfaceMember(method));
+                if ((Implements(register) || Implements(featureRegister)) &&
                     SymbolEqualityComparer.Default.Equals(call.ContainingType, messages) &&
                     call.Name is "Require" or "Publish")
                     registrations.Add(call);

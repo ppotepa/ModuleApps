@@ -7,8 +7,31 @@ internal sealed record ModuleIdentity(string Id, string Version);
 internal sealed record Binding(string Kind, Type Message, Type? Implementation = null);
 internal sealed record Probe(string Id, Type Type, bool Startup);
 
-internal sealed class ModuleBuilder : IModuleBuilder, IMessageBuilder, IHealthBuilder
+internal delegate bool FeatureFilter(ModuleIdentity owner, FeatureDefinition definition, Type featureType);
+
+internal sealed class ModuleBuilder : IModuleBuilder, IMessageBuilder, IHealthBuilder, IFeatureCollection
 {
+    internal FeatureFilter? Filter { get; init; }
+    private readonly HashSet<string> ids = new(StringComparer.OrdinalIgnoreCase);
+    internal List<FeatureDefinition> Definitions { get; } = [];
+    public IFeatureCollection Features => this;
+
+    public IFeatureCollection Add<T>() where T : IFeature, new()
+    {
+        var services = new ServiceCollection();
+        var feature = new FeatureBuilder(services);
+        new T().Register(feature);
+        var definition = feature.Build<T>();
+        if (!ids.Add(definition.Id))
+            throw new InvalidOperationException($"Duplicate feature {definition.Id}");
+        var owner = Identity ?? throw new InvalidOperationException("Set module identity before registering features");
+        if (Filter != null && !Filter(owner, definition, typeof(T))) return this;
+        foreach (var descriptor in services) Services.Add(descriptor);
+        Definitions.Add(definition);
+        Routes.AddRange(definition.Routes);
+        return this;
+    }
+
     internal ModuleIdentity? Identity { get; private set; }
     internal List<Binding> Routes { get; } = [];
     internal List<Probe> Checks { get; } = [];

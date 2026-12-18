@@ -28,16 +28,21 @@ internal sealed record Placement(int Replicas = 1, int MinimumReady = 1, int? Ma
     }
 }
 
-internal sealed record Deployment(Dictionary<string, Placement> Modules)
+internal sealed record Deployment(Dictionary<string, Placement> Modules, Dictionary<string,string>? Features = null)
 {
-    internal static Deployment Load(string? path, Composition app, HashSet<string> isolated)
+    internal static Deployment Load(string? path)
     {
         if (path == null) return new(new Dictionary<string, Placement>());
         var result = JsonSerializer.Deserialize<Deployment>(File.ReadAllText(path),
             new JsonSerializerOptions(JsonSerializerDefaults.Web) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow })
             ?? throw new InvalidDataException("Invalid deployment");
         ArgumentNullException.ThrowIfNull(result.Modules);
-        foreach (var (name, policy) in result.Modules)
+        return result;
+    }
+
+    internal void Validate(Composition app, HashSet<string> isolated)
+    {
+        foreach (var (name, policy) in Modules)
         {
             var unit = app.Units.SingleOrDefault(u => u.Info.Id == name)
                 ?? throw new InvalidDataException($"Unknown deployment module: {name}");
@@ -45,8 +50,7 @@ internal sealed record Deployment(Dictionary<string, Placement> Modules)
             policy.Validate(unit);
             isolated.Add(name);
         }
-        if (result.Modules.Values.Sum(p => p.Capacity) > 256)
+        if (Modules.Values.Sum(p => p.Capacity) > 256)
             throw new InvalidDataException("Deployment exceeds 256 worker slots");
-        return result;
     }
 }

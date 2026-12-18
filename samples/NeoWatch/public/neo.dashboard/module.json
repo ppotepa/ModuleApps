@@ -4,6 +4,7 @@
   "manifestVersion": 1,
   "required": true,
   "execution": "singleton",
+  "features": [],
   "handles": [],
   "requires": [
     "neo.catalog.ensure-coverage@1",

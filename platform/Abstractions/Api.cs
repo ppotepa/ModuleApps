@@ -36,6 +36,7 @@ public interface IAppModule
 
 public interface IModuleBuilder
 {
+    IFeatureCollection Features => throw new NotSupportedException("Feature registration requires a compatible runtime");
     IModuleBuilder WithIdentity(string id, string version);
     IServiceCollection Services { get; }
     IMessageBuilder Messages { get; }

@@ -97,7 +97,8 @@ public sealed class ModuleAppBuilder
         built = true;
         var expected = worker?.Modules.ToDictionary(m => m.Id, m => m.Version)
             ?? ReleaseFiles.Read(manifest);
-        var composition = Modules.Compose();
+        var deployment = worker?.Deployment ?? Deployment.Load(Configuration["Export"] == null ? Configuration["Deployment"] : null);
+        var composition = Modules.Compose(deployment, expected, isolated, worker != null);
         composition.MaxDepth = worker?.MaxDepth ?? Configuration.GetValue("MaxCallDepth", Messaging.MaxDepth);
         composition.ConfigureMessaging(worker?.Limits ?? Messaging.Read(Configuration));
         if (composition.MaxDepth is < 1 or > 128) throw new InvalidOperationException("MaxCallDepth must be 1..128");
@@ -111,7 +112,7 @@ public sealed class ModuleAppBuilder
                     if (selection == "*") isolated.UnionWith(expected.Keys);
                     else isolated.UnionWith(selection.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                 }
-                var deployment = worker?.Deployment ?? Deployment.Load(Configuration["Deployment"], composition, isolated);
+                if (worker == null) deployment.Validate(composition, isolated);
                 if (isolated.Count > 0) network = new PeerNetwork(composition, isolated, worker, deployment);
             }
             if (worker == null)
@@ -129,6 +130,7 @@ public sealed class ModuleAppBuilder
                     if (worker.Deployment.Modules.TryGetValue(unit.Info.Id, out var policy))
                         unit.Work.Configure(policy.MaxConcurrency, policy.QueueCapacity, policy.Operations);
             Transports.Apply(composition);
+            if (worker == null) RemoteExecution.Configure(composition, deployment, web.Services);
             composition.Build(expected);
             if (worker == null && Configuration["Export"] is string output)
             {

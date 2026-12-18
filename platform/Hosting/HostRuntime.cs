@@ -53,7 +53,11 @@ internal sealed class HostRuntime(WebApplicationBuilder web, WorkerPlan? worker,
                 lease = new WorkerLease(app.Lifetime, worker!.Parent);
                 ingress!.Map(app, health, lease);
             }
-            if (worker == null) Operations.Map(app, supervisor, health);
+            if (worker == null)
+            {
+                Operations.Map(app, supervisor, health);
+                app.Services.GetService<RemoteExecution>()?.Map(app, composition);
+            }
             HttpPipeline.Map(app, composition, health, status);
             if (remoteHttp != null) HttpBridge.Map(app, network!, remoteHttp);
             return new ModuleApp(composition, app, network);

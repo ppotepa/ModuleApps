@@ -41,7 +41,7 @@ class Scaffolder:
         if sdk:
             from xml.sax.saxutils import quoteattr
             relative = Path(os.path.relpath(self.workspace.root / sdk, target)).as_posix()
-            project = project.replace('<PackageReference Include="ModuleApps.SDK" Version="0.3.0" />',
+            project = project.replace('<PackageReference Include="ModuleApps.SDK" Version="0.4.0" />',
                                       f'<ProjectReference Include={quoteattr(relative)} />')
         target.mkdir(parents=True)
         (target / f"{name}Module.cs").write_text(cs, encoding="utf-8")

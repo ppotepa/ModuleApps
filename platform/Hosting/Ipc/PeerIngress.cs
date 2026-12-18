@@ -102,6 +102,9 @@ internal sealed class PeerIngress
             // Returning branches can reuse their existing slot in this process.
             using var dispatch = await app.Gate.EnterAsync(deadline.Token).ConfigureAwait(false);
             if (!app.Ready()) return new(ErrorCode: "unavailable");
+            var address = app.Units.Single(u => u.Info.Id == envelope.TargetModule).Address;
+            if (address.Scheme == RemoteExecution.Protocol)
+                return await app.Transports.Resolve(address).SendAsync(address, envelope, deadline.Token);
             return await receiver.Invoke(envelope.Payload, deadline.Token).ConfigureAwait(false);
         }
         catch (ModuleError error) { return new(ErrorCode: error.Message); }

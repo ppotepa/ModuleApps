@@ -13,8 +13,8 @@ from workspace import Workspace, WorkspaceError
 
 TOOLS = [
     {"name": "module_list", "description": "List modules and versions.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
-    {"name": "module_inspect", "description": "Read a module manifest and its operations.", "inputSchema": {"type": "object", "properties": {"module": {"type": "string"}}, "required": ["module"], "additionalProperties": False}},
-    {"name": "module_graph", "description": "Return the module request and event graph as Mermaid.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "module_inspect", "description": "Read a module or Module/Feature manifest and its operations.", "inputSchema": {"type": "object", "properties": {"module": {"type": "string"}}, "required": ["module"], "additionalProperties": False}},
+    {"name": "module_graph", "description": "Return the module or feature graph as Mermaid.", "inputSchema": {"type": "object", "properties": {"features": {"type": "boolean"}}, "additionalProperties": False}},
     {"name": "module_impact", "description": "Find direct and transitive consumers of a versioned operation.", "inputSchema": {"type": "object", "properties": {"operation": {"type": "string"}}, "required": ["operation"], "additionalProperties": False}},
     {"name": "module_context", "description": "Generate a bounded context pack for a module or feature.", "inputSchema": {"type": "object", "properties": {"module": {"type": "string"}, "feature": {"type": "string"}}, "required": ["module"], "additionalProperties": False}},
     {"name": "module_validate", "description": "Check manifests, schemas, dependencies and request cycles.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
@@ -28,7 +28,7 @@ def call_tool(workspace: Workspace, name: str, arguments: dict[str, Any]) -> str
     if name == "module_inspect":
         return render_inspect(workspace, arguments["module"])
     if name == "module_graph":
-        return render_graph(workspace, "mermaid")
+        return render_graph(workspace, "mermaid", arguments.get("features", False))
     if name == "module_impact":
         return render_impact(workspace, arguments["operation"])
     if name == "module_context":

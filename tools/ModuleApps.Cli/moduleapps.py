@@ -30,7 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
     inspect = commands.add_parser("inspect", help="Inspect a module's manifest and operations")
     inspect.add_argument("module")
     graph = commands.add_parser("graph", help="Show request and event dependencies")
-    graph.add_argument("--format", choices=("mermaid", "text"), default="mermaid")
+    graph.add_argument("--features", action="store_true", help="Expand feature endpoints")
+    graph.add_argument("--format", choices=("mermaid", "text", "svg"), default="mermaid")
     validate = commands.add_parser("validate", help="Validate generated manifests, schemas and dependency edges")
     validate.add_argument("--json", action="store_true", help="Emit machine-readable validation results")
     impact = commands.add_parser("impact", help="Find modules affected by a contract operation")
@@ -51,10 +52,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 def render_inspect(workspace: Workspace, name: str) -> str:
     modules = workspace.modules()
+    name, separator, feature = name.partition("/")
     module_id = workspace.resolve_module(name, modules)
     manifest = modules[module_id]
-    dependencies = workspace.json(f"public/{module_id}/dependencies.json")
+    dependencies = workspace.json(str(workspace.manifests / module_id / "dependencies.json"))
     lines = [f"{module_id} {manifest.get('version', '?')}", f"required: {manifest.get('required', True)}", ""]
+    if separator:
+        manifest = workspace.select_feature(manifest, feature)
+        lines.append(f"{manifest['id']}  {manifest['description']}")
+    else:
+        lines.extend(f"feature {f['id']}  {f['description']}" for f in manifest.get("features", []))
     for kind in ("handles", "requires", "publishes", "subscribes"):
         operations = manifest.get(kind, [])
         lines.append(kind + (":" if operations else ": none"))
@@ -69,8 +76,11 @@ def render_inspect(workspace: Workspace, name: str) -> str:
     return "\n".join(lines)
 
 
-def render_graph(workspace: Workspace, output_format: str) -> str:
-    edges = workspace.graph()
+def render_graph(workspace: Workspace, output_format: str, features: bool = False) -> str:
+    edges = workspace.graph(features)
+    if output_format == "svg":
+        from graph_svg import render
+        return render(edges, features)
     if output_format == "text":
         return "\n".join(f"{source} -[{relationship}: {operation}]-> {target}"
                          for source, target, operation, relationship in edges) or "No inter-module operations."
@@ -95,6 +105,11 @@ def render_impact(workspace: Workspace, operation: str) -> str:
     lines = [f"Impact for {key}", f"owner: {owner}", "direct consumers: " + (", ".join(direct) if direct else "none")]
     # Changes to a provider may also affect callers of the direct consumers' operations.
     modules = workspace.modules()
+    affected = sorted(f"{module}/{entry['id']}" for module, data in modules.items()
+                      for entry in data.get("features", [])
+                      if any(key in entry.get(role, []) for role in ("requires", "publishes", "handles", "subscribes")))
+    if affected:
+        lines.append("features: " + ", ".join(affected))
     downstream: set[str] = set(direct)
     changed = True
     while changed:
@@ -110,14 +125,23 @@ def render_impact(workspace: Workspace, operation: str) -> str:
 
 
 def run_test(workspace: Workspace, module: str | None, no_build: bool) -> int:
+    target = None
     if module:
-        workspace.manifest(module)
+        name, separator, feature = module.partition("/")
+        manifest = workspace.manifest(name)
+        if separator:
+            selected = workspace.select_feature(manifest, feature)
+            target = f"{manifest['id']}/{selected['id']}"
+            if target not in workspace.config.get("featureTests", []):
+                raise WorkspaceError(f"No isolated test entry configured for {target}")
     project = workspace.path(workspace.config.get("testProject", ""))
     if not project.is_file():
         raise WorkspaceError(f"Test project missing: {project}")
     command = ["dotnet", "run", "--project", str(project), "--configuration", "Release"]
     if no_build:
         command.append("--no-build")
+    if target:
+        command.extend(["--", "--feature", target])
     print("$ " + " ".join(command))
     try:
         return subprocess.run(command, cwd=workspace.root, check=False).returncode
@@ -149,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "inspect":
             print(render_inspect(workspace, args.module))
         elif args.command == "graph":
-            print(render_graph(workspace, args.format))
+            print(render_graph(workspace, args.format, args.features))
         elif args.command == "validate":
             findings = workspace.validate()
             if args.json:

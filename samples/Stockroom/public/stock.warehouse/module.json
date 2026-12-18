@@ -4,6 +4,20 @@
   "manifestVersion": 1,
   "required": true,
   "execution": "stateless",
+  "features": [
+    {
+      "id": "lookup",
+      "description": "Read the available quantity for a SKU.",
+      "isolatable": true,
+      "stateless": true,
+      "handles": [
+        "stock.lookup@1"
+      ],
+      "requires": [],
+      "publishes": [],
+      "subscribes": []
+    }
+  ],
   "handles": [
     "stock.lookup@1"
   ],

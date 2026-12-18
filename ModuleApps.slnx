@@ -2,6 +2,7 @@
   <Folder Name="/platform/">
     <Project Path="platform/Diagnostics/Diagnostics.csproj" />
     <Project Path="platform/Abstractions/Abstractions.csproj" />
+    <Project Path="platform/Automation/Automation.csproj" />
     <Project Path="platform/Analyzers/Analyzers.csproj" />
     <Project Path="platform/AspNetCore/AspNetCore.csproj" />
     <Project Path="platform/Core/Core.csproj" />
@@ -33,6 +34,7 @@
     <Project Path="samples/Stockroom/Warehouse/Warehouse.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Automation/AutomationTests.csproj" />
     <Project Path="tests/ReplicaLab/ReplicaLab.csproj" />
     <Project Path="tests/Runtime/RuntimeTests.csproj" />
   </Folder>

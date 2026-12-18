@@ -16,6 +16,13 @@ internal static class ManifestWriter
             manifestVersion = 1,
             required = unit.Required,
             execution = unit.Stateless ? "stateless" : "singleton",
+            features = unit.Features.OrderBy(f => f.Id, StringComparer.Ordinal).Select(f =>
+            {
+                string[] Operations(string kind) => f.Routes.Where(r => r.Kind == kind)
+                    .Select(r => Unit.Op(r.Message).Key).Distinct().Order(StringComparer.Ordinal).ToArray();
+                return new { f.Id, f.Description, f.Isolatable, f.Stateless, handles = Operations("handles"), requires = Operations("requires"),
+                    publishes = Operations("publishes"), subscribes = Operations("subscribes") };
+            }),
             handles = Keys("handles"),
             requires = Keys("requires"),
             publishes = Keys("publishes"),

@@ -1,0 +1,4 @@
+{
+  "features": { "stock.warehouse/lookup": "process" },
+  "modules": { "stock.warehouse.lookup": { "replicas": 2, "minimumReady": 1 } }
+}

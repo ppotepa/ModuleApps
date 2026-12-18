@@ -34,6 +34,7 @@ Open the [operations dashboard](http://127.0.0.1:5094/healthz/dashboard) and req
 | [Core](platform/Core/) | Composition, private DI containers, operation routing, deadlines and admission |
 | [Transport.InProcess](platform/Transport.InProcess/) and [Transport.IPC](platform/Transport.IPC/) | Local delivery and direct HTTP/2 over named pipes or Unix sockets |
 | [AspNetCore](platform/AspNetCore/) and [Hosting](platform/Hosting/) | HTTP endpoints, health, worker supervision and orchestration |
+| [Automation](platform/Automation/) | SQLite schedules, typed jobs and compensating workflows |
 | [Diagnostics](platform/Diagnostics/) | Optional OpenTelemetry export for the host and workers |
 | [ModuleHost](platform/ModuleHost/) | Product-independent worker entry point |
 | [Testing](platform/Testing/) and [Analyzers](platform/Analyzers/) | Module fixtures and compile-time boundary checks |
@@ -48,7 +49,23 @@ pwsh -File tools/Pack.ps1
 python tests/Packages.py
 ```
 
-Build just the framework with `dotnet build platform/ModuleApps.slnx -c Release`. The [shared version](platform/Directory.Build.props) defaults to `0.3.0`. Pack writes eleven NuGet packages to `artifacts/packages`. Use `-Version 0.3.0-preview.1` for an explicit build version. Publish packages only after reviewing the release. Reference `ModuleApps.SDK` in modules, `ModuleApps.Core` for headless composition, and `ModuleApps.Hosting` plus `ModuleApps.ModuleHost` in a supervised web application. HTTP modules reference `ModuleApps.AspNetCore`. Use the same version throughout the product. Portable workers require the .NET runtime and a discoverable `dotnet` executable.
+Build just the framework with `dotnet build platform/ModuleApps.slnx -c Release`. The [shared version](platform/Directory.Build.props) defaults to `0.4.0`. Pack writes twelve NuGet packages to `artifacts/packages`. Use `-Version 0.4.0-preview.1` for an explicit build version. Publish packages only after reviewing the release. Reference `ModuleApps.SDK` in modules, `ModuleApps.Core` for headless composition, and `ModuleApps.Hosting` plus `ModuleApps.ModuleHost` in a supervised web application. HTTP modules reference `ModuleApps.AspNetCore`. Use the same version throughout the product. Portable workers require the .NET runtime and a discoverable `dotnet` executable.
+
+## Work on one feature
+
+A module can register a feature with `builder.Features.Add<LookupFeature>()`. Each feature declares its operations once. The host exports them in the module manifest, and the CLI uses that list to select the relevant schemas. By default features share their module's process and service container. A deployment can place an independent feature in its own worker pool or route it to a remote host.
+
+```powershell
+python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom inspect Warehouse/lookup
+python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom context Warehouse/lookup
+python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom test Warehouse/lookup
+```
+
+See the [registration and testing guide](docs/features.md) and [Stockroom feature](samples/Stockroom/Warehouse/Features/Lookup/LookupFeature.cs).
+
+## Feature execution
+
+Use [feature placement and flags](docs/features.md#placement-and-flags) to run two isolated Lookup workers. The [remote example](docs/features.md#remote-execution) describes authenticated host-to-host requests. Add [Automation](docs/automation.md) for scheduled operations, durable jobs and workflows with compensation.
 
 ## Work on one module
 

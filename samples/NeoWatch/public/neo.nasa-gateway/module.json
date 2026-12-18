@@ -4,6 +4,7 @@
   "manifestVersion": 1,
   "required": true,
   "execution": "singleton",
+  "features": [],
   "handles": [
     "neo.nasa.fetch-earth-approaches@1"
   ],

@@ -17,6 +17,8 @@ python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom test Warehous
 python tools/ModuleApps.Cli/moduleapps.py --root samples/Stockroom mcp
 ```
 
+Use `inspect Warehouse/lookup`, `context Warehouse/lookup` and `test Warehouse/lookup` with the Stockroom root to select one feature. The [features guide](features.md) covers manifest matching and isolated test configuration. Use `graph --features --format svg` for an offline diagram, or supply `features: true` to the MCP `module_graph` tool for Mermaid.
+
 ## Workspace configuration
 
 ```json

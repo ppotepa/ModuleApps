@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from workspace import Workspace, WorkspaceError
@@ -14,11 +15,23 @@ class ContextGenerator:
     def __init__(self, workspace: Workspace):
         self.workspace = workspace
 
+    @staticmethod
+    def _target(module_name: str, feature: str | None) -> tuple[str, str | None]:
+        if "/" in module_name:
+            if feature is not None:
+                raise WorkspaceError("Specify the feature only once")
+            module_name, feature = module_name.split("/", 1)
+            if not feature:
+                raise WorkspaceError("Missing feature ID")
+        return module_name, feature
+
     def build(self, module_name: str, feature: str | None = None) -> tuple[str, list[str]]:
+        module_name, feature = self._target(module_name, feature)
         modules = self.workspace.modules()
         module_id = self.workspace.resolve_module(module_name, modules)
         manifest = modules[module_id]
         selected: dict[str, str] = {}
+        focused = self.workspace.select_feature(manifest, feature) if feature and manifest.get("features") else None
         public = self.workspace.manifests.relative_to(self.workspace.root).as_posix()
         modules_path = self.workspace.modules_dir.relative_to(self.workspace.root).as_posix()
 
@@ -40,10 +53,15 @@ class ContextGenerator:
             label = path.relative_to(self.workspace.root).as_posix()
             selected[label] = f"## {heading or label}\n\n```{path.suffix.lstrip('.')}\n{content.rstrip()}\n```"
 
-        add(f"{public}/{module_id}/CONTEXT.md", f"{module_id} public context")
-        add(f"{public}/{module_id}/API.md", f"{module_id} public API")
-        add(f"{public}/{module_id}/module.json", f"{module_id} module manifest")
-        add(f"{public}/{module_id}/dependencies.json", f"{module_id} dependencies")
+        if focused:
+            selected[f"{public}/{module_id}/module.json"] = (
+                f"## {module_id} feature manifest\n\n```json\n{json.dumps(focused, indent=2)}\n```")
+            manifest = dict(focused, version=manifest["version"])
+        else:
+            add(f"{public}/{module_id}/CONTEXT.md", f"{module_id} public context")
+            add(f"{public}/{module_id}/API.md", f"{module_id} public API")
+            add(f"{public}/{module_id}/module.json", f"{module_id} module manifest")
+            add(f"{public}/{module_id}/dependencies.json", f"{module_id} dependencies")
         module_dir = self.workspace.source_module_dir(module_id)
         for registration in sorted((self.workspace.modules_dir / module_dir).glob("*Module.cs")):
             add(registration.relative_to(self.workspace.root).as_posix(), f"{module_id} registration")
@@ -123,6 +141,7 @@ class ContextGenerator:
         return matches[0] if len(matches) == 1 else None
 
     def benchmark(self, module_name: str, feature: str | None = None) -> dict[str, int | str]:
+        module_name, feature = self._target(module_name, feature)
         focused, focused_paths = self.build(module_name, feature)
         # Deterministic source baseline. It measures files/bytes, never model latency or quality.
         baseline_paths = {

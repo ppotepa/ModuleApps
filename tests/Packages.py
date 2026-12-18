@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='moduleapps-package-') as name:
                 ref.tag = 'PackageReference'
                 ref.set('Include', 'ModuleApps.' + Path(ref.get('Include')).stem)
                 ref.set('Version', version)
-        if project.stem == 'Warehouse':
+        if project.stem in ('Warehouse', 'Counter'):
             ET.SubElement(xml.find('ItemGroup'), 'PackageReference', Include='ModuleApps.Analyzers', Version=version)
         xml.write(project, encoding='utf-8')
 

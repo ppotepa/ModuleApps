@@ -7,6 +7,14 @@ namespace ModuleTesting;
 
 public sealed class ModuleTest(IAppModule module) : IDisposable
 {
+    public static ModuleTest ForFeature<T>() where T : IFeature, new() => new(new Fixture<T>());
+
+    private sealed class Fixture<T> : IAppModule where T : IFeature, new()
+    {
+        public void Register(IModuleBuilder builder)
+            => builder.WithIdentity("test.feature", "1").Features.Add<T>();
+    }
+
     private readonly Composition app = new(module);
     private readonly List<Action<IServiceCollection>> setup = [];
     private readonly ConcurrentQueue<IMessage> messages = new();

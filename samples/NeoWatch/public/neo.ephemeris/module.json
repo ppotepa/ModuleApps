@@ -4,6 +4,7 @@
   "manifestVersion": 1,
   "required": false,
   "execution": "singleton",
+  "features": [],
   "handles": [
     "neo.nasa.orbit@1",
     "neo.nasa.orbit@2",
